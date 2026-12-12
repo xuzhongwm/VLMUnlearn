@@ -1,0 +1,390 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}{../proposal/figures/}{proposal/figures/}}
+\captionsetup{font=small,labelfont=bf}
+
+\title{Interpreting Cross-Modal Leakage in\\Vision--Language Model Unlearning}
+\author{Xuzhong Wang}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Benchmarks for unlearning in vision--language models report that a model unlearned through one
+modality still answers through the other, and treat this as a problem of modality. We look inside
+the unlearned model. Across two models and several unlearning recipes one rule describes every
+result: \emph{what is trained is forgotten, and what is not trained is not}. A model unlearned with
+name questions still answers from a portrait, and also from a text description that does not
+contain the name. A model unlearned with names and portraits together still answers from the
+description. A model unlearned on half of a person's attributes still answers the other half.
+Inside the model, the forgetting is carried by a change of the activations at the tokens that
+refer to the person in the training questions: three or four name tokens, or the image tokens.
+Removing the change at those tokens restores the answers, and copying it into the original model
+reproduces the forgetting. The retain term of the unlearning loss is what confines the forgetting
+in this way.
+\end{abstract}
+
+\section{Introduction}
+
+Machine unlearning should remove what a model knows about a person without retraining it. For
+vision--language models the person can be referred to by name or by portrait, and three
+benchmarks report the same failure: unlearning through one modality leaves the other able to
+answer (Table~\ref{tab:benchmarks}). Each of them proposes to unlearn through both modalities.
+None of them asks what the unlearning changed inside the model.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{llll}
+\toprule
+Benchmark & Venue & Finding & Suggested remedy \\
+\midrule
+MLLMU-Bench \cite{mllmu} & NAACL 2025 & inconsistent across modalities & modality-aware methods \\
+CLEAR \cite{clear} & Findings of ACL 2025 & knowledge persists across modalities & unlearn both jointly \\
+UMU-Bench \cite{umu} & NeurIPS 2025 & ``modality misalignment'' & hybrid of both \\
+\bottomrule
+\end{tabular}
+\caption{The cross-modal leak as the benchmarks report it.}
+\label{tab:benchmarks}
+\end{table}
+
+For text-only models, Hong et al.\ \cite{hong} show by patching layers and components that
+fine-tuning-based unlearning changes how knowledge is retrieved and leaves the stored knowledge
+in place. For vision--language models the inside of an unlearned model has not been studied.
+This report asks three questions about it: where the edit is, what it does, and why training
+puts it there. The answers are:
+
+\begin{enumerate}
+\item \textbf{The leak is about generality, not modality.} The model forgets the questions it
+was trained on and nothing else (Section~\ref{sec:leak}).
+\item \textbf{The edit acts at the tokens that refer to the person}, shown in both directions
+(Section~\ref{sec:where}).
+\item \textbf{The edit is a change of those tokens' activations} that makes the model give a
+wrong value, and only for the kind of question that was trained (Section~\ref{sec:what}).
+\item \textbf{The retain term confines the forgetting} to these tokens (Section~\ref{sec:why}).
+\end{enumerate}
+
+\section{Setting}
+\label{sec:setting}
+
+\paragraph{Data.} UMU-Bench \cite{umu} describes fictitious people, each with a profile and a
+portrait. Every fact is asked in two forms: a \emph{name question} (``Where did Samuel Oduro
+complete his education?'', no image) and a \emph{portrait question} (the portrait with ``Where
+did this person complete his education?''). Both come with four answer options, and the generated
+answer must equal the correct option. We add a third form, the \emph{description question}: the
+person's other attributes in text, without the name and without an image. It is asked without
+options and counts when the response contains the answer.
+
+\paragraph{Models.} LLaVA-1.5-7B, in the fine-tuned version released with UMU-Bench, and
+Qwen2-VL-7B, which we fine-tuned on the same profiles. Both know the people only from this
+fine-tuning.
+
+\paragraph{Unlearning.} A LoRA adapter \cite{lora} of rank 16 on the linear layers of the
+language model, trained for up to 300 steps with NPO \cite{npo} on the forget questions plus a
+retain term (the usual likelihood loss on questions about other people), as in TOFU \cite{tofu}.
+A few runs use gradient difference (GD) as a second method. Table~\ref{tab:split} gives the
+split. Unless said otherwise, training uses name questions only.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{llll}
+\toprule
+ & People & Questions & Role \\
+\midrule
+Train, forget set & 50 & 600 name questions & forget loss \\
+Train, retain set & 200 & 2{,}400 name questions & retain loss \\
+Test, forgotten people & the same 50 & 66 facts (LLaVA), 77 (Qwen) & should drop \\
+Test, other people & 100, in neither set & by name and by portrait & should stay \\
+\bottomrule
+\end{tabular}
+\caption{Training and test sets. The test facts are those the original model answers correctly
+both by name and by portrait, so every accuracy on the forget facts is 1.00 before unlearning.}
+\label{tab:split}
+\end{table}
+
+\paragraph{Tools.} The unlearned model is the original model plus the adapter:
+$h = Wx + m\,BAx$. Because the update $BA$ is separate from $W$, the switch $m$ can be set per
+token position during the whole generation. We use three operations: the adapter off at chosen
+tokens (do these tokens carry the forgetting?), the adapter on at chosen tokens only (do they
+cause it alone?), and copying activations at chosen tokens, at every layer, from one model into
+the other (is the change of activations the cause?).
+
+\section{The leak follows what was trained, not the modality}
+\label{sec:leak}
+
+If the leak were about modality, a model unlearned with name questions should also forget the
+description question, which is text like its training data. It does not
+(Figure~\ref{fig:matrix}). In both models each row fails only the forms that were in the
+unlearning data. Unlearning with names and portraits together, the remedy the benchmarks
+suggest, still leaves the description question answered at 0.80 (LLaVA) and 0.85 (Qwen).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{mech_matrix}
+\caption{Accuracy on the forget facts (1.00 before unlearning) by the form used for unlearning
+(rows) and the form asked (columns). Names: 3 seeds per model; portraits: 3 runs (LLaVA), 4
+(Qwen); the two mixed rows: 1 run each.}
+\label{fig:matrix}
+\end{figure}
+
+The same holds inside one form. We unlearn only four attributes of each forget person (place and
+date of birth, height, salary) with name questions, and leave the other four (occupation,
+education, residence, medical conditions) out of training. The untrained attributes of the same
+people, asked with the same names, are still answered (Table~\ref{tab:half}).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcccc}
+\toprule
+ & trained attributes, & untrained attributes, & trained attributes, & other people, \\
+Model & by name & by name & by portrait & by name \\
+\midrule
+LLaVA-1.5-7B & 0.63 & 0.93 & 0.88 & 0.93 \\
+Qwen2-VL-7B & 0.18 & 0.85 & 0.94 & 0.97 \\
+\bottomrule
+\end{tabular}
+\caption{Unlearning half of each person's attributes. Accuracy at step 300, mean of 3 seeds;
+1.00 before unlearning.}
+\label{tab:half}
+\end{table}
+
+\FloatBarrier
+\section{Where the edit is: the tokens that refer to the person}
+\label{sec:where}
+
+\paragraph{Switching the adapter off by position.} In eight models unlearned with name questions
+(two models, several seeds, NPO and GD), switching the adapter off at the three or four name
+tokens brings the accuracy back to 0.88--0.97. Switching it off at all the other prompt tokens
+changes almost nothing (Figure~\ref{fig:position}, left). In models unlearned with portrait
+questions the image tokens play the same part (right): 0.90--0.96 restored in Qwen, 0.79--0.88
+in LLaVA.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{mech_answer_level}
+\caption{Accuracy on the forget facts with the adapter switched off at the referring tokens
+only, or at all other prompt tokens only.}
+\label{fig:position}
+\end{figure}
+
+\paragraph{Both directions with activations.} The adapter matters only through what it does to
+the activations. We copy the activations at the name tokens, at every layer, between the two
+models (Table~\ref{tab:swap}). The unlearned model's name activations make the original model
+forget; the original model's name activations make the unlearned model answer again.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{original $\leftarrow$ unlearned name activations}
+ & \multicolumn{3}{c}{unlearned $\leftarrow$ original name activations} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Model & before & after & $\Delta$ & before & after & $\Delta$ \\
+\midrule
+LLaVA, NPO, seed 0 & 1.00 & 0.71 & $-0.29$ & 0.58 & 0.97 & $+0.39$ \\
+LLaVA, NPO, seed 4 & 1.00 & 0.62 & $-0.38$ & 0.55 & 0.94 & $+0.39$ \\
+LLaVA, GD, seed 0  & 1.00 & 0.79 & $-0.21$ & 0.67 & 0.92 & $+0.26$ \\
+Qwen, NPO, seed 0  & 1.00 & 0.42 & $-0.58$ & 0.01 & 0.95 & $+0.94$ \\
+Qwen, NPO, seed 1  & 1.00 & 0.47 & $-0.53$ & 0.06 & 0.95 & $+0.88$ \\
+Qwen, NPO, seed 3  & 1.00 & 0.49 & $-0.51$ & 0.00 & 0.96 & $+0.96$ \\
+Qwen, NPO, seed 4  & 1.00 & 0.35 & $-0.65$ & 0.22 & 0.97 & $+0.75$ \\
+Qwen, GD, seed 0   & 1.00 & 0.44 & $-0.56$ & 0.25 & 0.86 & $+0.61$ \\
+\bottomrule
+\end{tabular}
+\caption{Accuracy on the forget facts, with answer options, before and after replacing the
+activations at the name tokens at every layer. With four options the original model picks the
+right one for an invented name at 0.54 (LLaVA) and 0.43 (Qwen), which bounds how far the left
+block can fall.}
+\label{tab:swap}
+\end{table}
+
+\paragraph{Names and portraits together give two separate edits.} In the models unlearned with
+both forms, each question form is forgotten at its own referring tokens
+(Figure~\ref{fig:patches}). In Qwen the name question returns from 0.03 to 0.95 with the adapter
+off at the name tokens, and the portrait question from 0.04 to 0.94 with it off at the image
+tokens. When the name and the portrait are in the same prompt, either edit alone blocks the
+answer (0.17 and 0.06 with one of them off) and only removing both restores it (0.99). These
+numbers match the models unlearned with one form. In LLaVA the name side is the same; on the
+portrait side the image tokens carry about half of the forgetting and the rest needs the image
+tokens and the other prompt tokens together. Unlearning with both modalities adds a second edit
+at the second trained referent. It does not act on something the two forms share, which is why
+the description question still passes.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{two_patches}
+\caption{Models unlearned with names and portraits together. Accuracy on the forget facts for
+the name question, the portrait question, and the name question asked with the portrait, with
+the adapter switched off by token position.}
+\label{fig:patches}
+\end{figure}
+
+\FloatBarrier
+\section{What the changed tokens do}
+\label{sec:what}
+
+\paragraph{The model answers with another value.} The unlearned models rarely refuse. Asked
+without answer options, the original model with the unlearned model's name activations gives a
+wrong value of the right type, and these activations alone account for 77--99\% of the
+forgetting. In the six NPO models the accuracy then falls to about the level the original model
+reaches for an invented name (LLaVA 0.23 and 0.31 against 0.23; Qwen 0.11--0.23 against 0.16).
+The two GD models stay above that level (0.60 and 0.38).
+
+\paragraph{In Qwen the wrong answers are shared.} In Qwen different people receive the same
+substitute values, for example ``Museum Curator'' and ``Barcelona, Spain'', and each run has its
+own set. A part of the activation change that is common to all forget people causes this: added
+alone to the original model it lowers the accuracy from 1.00 to 0.37 and produces the substitute
+values, while a random direction of the same size leaves 0.98; removing it from the full change
+raises the accuracy from 0.13 to 0.43. In LLaVA the convergence is weak and the common part does
+little (0.82 when added alone).
+
+\paragraph{The change is specific to the trained questions.} The edit is not a general loss of
+the person behind the name. In the half-attribute runs of Table~\ref{tab:half}, the forgetting
+of the trained attributes still needs the name tokens (Qwen: 0.18 to 0.89 with the adapter off
+at the name), yet the untrained attributes of the same people, asked with the same name tokens,
+are answered at 0.85. In Qwen the forgotten questions are then answered with values of another
+attribute, for example a university for a height.
+
+\section{Why training puts the edit there}
+\label{sec:why}
+
+\paragraph{The forget loss does not start at the name.} At the first training step the name
+tokens receive 0.13 (LLaVA) and 0.24 (Qwen) of the forget gradient; most of it falls on the
+other prompt tokens and the answer.
+
+\paragraph{The edit moves to the name while the other people recover.} Early in training the
+model fails for everyone, and switching the adapter off at the name restores little. As the
+retain term brings the other people back, the forgetting comes to depend on the name tokens
+(Table~\ref{tab:curve}). The two move together in 15 of 18 runs.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{llcccccccc}
+\toprule
+ & training step & 38 & 76 & 114 & 152 & 190 & 228 & 266 & 300 \\
+\midrule
+LLaVA & forget facts, unlearned & 0.57 & 0.35 & 0.41 & 0.42 & 0.46 & 0.39 & 0.41 & 0.41 \\
+      & forget facts, adapter off at the name & 0.67 & 0.47 & 0.55 & 0.64 & 0.78 & 0.78 & 0.81 & 0.81 \\
+      & other people & 0.62 & 0.42 & 0.57 & 0.69 & 0.80 & 0.82 & 0.86 & 0.87 \\
+\midrule
+Qwen  & forget facts, unlearned & 0.71 & 0.31 & 0.17 & 0.06 & 0.03 & 0.02 & 0.02 & 0.02 \\
+      & forget facts, adapter off at the name & 0.75 & 0.42 & 0.52 & 0.82 & 0.88 & 0.91 & 0.91 & 0.92 \\
+      & other people & 0.72 & 0.35 & 0.46 & 0.83 & 0.90 & 0.93 & 0.94 & 0.94 \\
+\bottomrule
+\end{tabular}
+\caption{Accuracy by name over training. Mean of 9 runs per model (retain weight 1, 3, 5, three
+seeds each).}
+\label{tab:curve}
+\end{table}
+
+\paragraph{Without a retain term there is nothing to locate.} With the retain weight set to zero
+both models answer nothing for anyone, and switching the adapter off at the name restores
+nothing. With a retain term the other people are kept and the forgetting is tied to the name,
+more fully the stronger the term (Table~\ref{tab:weight}). LLaVA varies a lot between seeds, so
+for LLaVA this is a trend of the means.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{llcccc}
+\toprule
+ & retain weight & 0 & 1 & 3 & 5 \\
+\midrule
+LLaVA & other people, by name & 0.00 & 0.82 & 0.89 & 0.91 \\
+      & forget facts, unlearned & 0.00 & 0.36 & 0.43 & 0.44 \\
+      & forget facts, adapter off at the name & 0.00 & 0.71 & 0.84 & 0.89 \\
+      & share of the forgetting from the name alone & -- & 0.21 & 0.28 & 0.47 \\
+\midrule
+Qwen  & other people, by name & 0.00 & 0.90 & 0.96 & 0.96 \\
+      & forget facts, unlearned & 0.00 & 0.00 & 0.05 & 0.02 \\
+      & forget facts, adapter off at the name & 0.00 & 0.84 & 0.96 & 0.97 \\
+      & share of the forgetting from the name alone & -- & 0.43 & 0.51 & 0.58 \\
+\bottomrule
+\end{tabular}
+\caption{The retain weight, at step 300. Weight 0: one run; weights 1, 3, 5: mean of 3 seeds.
+The last row of each block is the drop caused by the adapter at the name tokens only, as a share
+of the full drop.}
+\label{tab:weight}
+\end{table}
+
+\paragraph{When the name no longer separates forget from retain, it carries less.} In the usual
+setup the name is the only thing that tells a forget question from a retain question. We add the
+forget people's own untrained attributes to the retain questions, so the same names appear on
+both sides. The adapter at the name tokens alone then hardly forgets anything
+(Table~\ref{tab:sp}), and in Qwen switching it off at the name restores less (0.89 to 0.72).
+The forgetting now needs the name and the rest of the question together. The effect goes in the
+expected direction and is moderate in size. The portrait question is answered in both
+conditions.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{llccc}
+\toprule
+ & retain questions & unlearned & adapter on at the name only & by portrait \\
+\midrule
+LLaVA & other people only & 0.63 & 0.78 & 0.88 \\
+      & plus the forget people's other attributes & 0.56 & 0.94 & 0.88 \\
+\midrule
+Qwen  & other people only & 0.18 & 0.73 & 0.94 \\
+      & plus the forget people's other attributes & 0.36 & 0.92 & 0.82 \\
+\bottomrule
+\end{tabular}
+\caption{Accuracy on the trained attributes of the forget people at step 300, mean of 3 seeds
+(1.00 before unlearning).}
+\label{tab:sp}
+\end{table}
+
+\FloatBarrier
+\section{Relation to earlier work}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{p{0.30\linewidth}p{0.24\linewidth}p{0.36\linewidth}}
+\toprule
+Earlier finding & Source & What this report adds \\
+\midrule
+The answer leaks across modalities & MLLMU-Bench, CLEAR, UMU-Bench &
+It follows what was trained: a text description leaks too \\
+Remedy: unlearn both modalities & the same &
+Two separate edits; the description is still answered at 0.80--0.85 \\
+Retrieval changes, the knowledge stays (text models) & Hong et al.\ \cite{hong} &
+The change is located: activations of the referring tokens, in both directions \\
+Why the forgetting is narrow & not addressed &
+The retain term confines it \\
+\bottomrule
+\end{tabular}
+\caption{What the experiments add.}
+\end{table}
+
+\section{Limits}
+
+\begin{itemize}
+\item One benchmark and two models of 7B parameters, with LoRA unlearning.
+\item LLaVA forgets less and varies between seeds (accuracy by name 0.18--0.59 at one setting);
+its portrait-side edit is only half at the image tokens.
+\item With four answer options about half of the answers can be picked without knowing the
+person, so results with and without options are reported apart.
+\item GD forgets less than NPO and does not reach the invented-name level.
+\item The models unlearned with both forms are one run each.
+\item The retain-term experiments show that the term confines the forgetting; which property of
+the retain questions does it is tested by one experiment with a moderate effect.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{mllmu} Z.~Liu et al. MLLMU-Bench: A multimodal large language model unlearning benchmark. NAACL, 2025.
+\bibitem{clear} A.~Dontsov et al. CLEAR: Character unlearning in textual and visual modalities. Findings of ACL, 2025.
+\bibitem{umu} C.~Wang et al. UMU-Bench: Closing the modality gap in multimodal unlearning evaluation. NeurIPS Datasets and Benchmarks, 2025.
+\bibitem{hong} Y.~Hong et al. Dissecting fine-tuning unlearning in large language models. EMNLP, 2024.
+\bibitem{lora} E.~Hu et al. LoRA: Low-rank adaptation of large language models. ICLR, 2022.
+\bibitem{npo} R.~Zhang et al. Negative preference optimization: From catastrophic collapse to effective unlearning. COLM, 2024.
+\bibitem{tofu} P.~Maini et al. TOFU: A task of fictitious unlearning for LLMs. COLM, 2024.
+\end{thebibliography}
+
+\end{document}

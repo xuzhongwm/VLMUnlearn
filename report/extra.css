@@ -1,0 +1,42 @@
+/* marks for right and wrong answers in tables; the token strip on the adapter slide */
+.yes{color:var(--good);font-weight:600}
+.no{color:var(--bad);font-weight:600}
+table.grid td,table.grid th{text-align:center}
+table.grid td:first-child,table.grid th:first-child{text-align:left}
+table.grid td{padding:18px 14px;font-size:20px}
+table.big td{padding:26px 18px;font-size:24px}
+table.big th{font-size:17px}
+.strip text{font-family:var(--font-body);fill:var(--ink)}
+.strip .tok{font-family:var(--font-mono);font-size:14px}
+.strip .on{fill:var(--line)} .strip .off{fill:var(--surface)}
+.strip rect{stroke:var(--muted);stroke-width:1}
+.strip rect.name{stroke:var(--accent);stroke-width:3}
+.strip .lab{font-size:17px;font-weight:600}
+.strip .good{fill:var(--good);font-weight:600;font-size:17px} .strip .bad{fill:var(--bad);font-weight:600;font-size:17px}
+.strip .leg{font-size:14px;fill:var(--muted)}
+.portrait img{border-radius:var(--radius)}
+td.is-open{background:var(--tint)}
+/* LoRA diagram */
+.lora text{font-family:var(--font-body);fill:var(--ink);font-size:17px}
+.lora .small{font-size:14px;fill:var(--muted)}
+.lora .big{font-family:var(--font-display);font-size:26px;font-weight:600}
+.lora .frozen{fill:var(--surface);stroke:var(--muted);stroke-width:1.5}
+.lora .adapter{fill:var(--tint);stroke:var(--accent);stroke-width:2}
+.lora .switch{fill:var(--accent)}
+.lora .switch-t{fill:var(--on-accent);font-weight:600;font-size:17px}
+.lora .node{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.lora .wire{stroke:var(--ink);stroke-width:1.6;fill:none}
+.lora .wire.a{stroke:var(--accent)}
+.lora .formula{font-family:var(--font-mono);font-size:17px}
+table.data.compact td{padding:8px 14px} table.data.compact th{padding:7px 14px}
+/* convergence bars (page "The model does not refuse") */
+.conv text{font-family:var(--font-body);fill:var(--ink);font-size:15px}
+.conv .head{font-family:var(--font-display);font-weight:600;font-size:19px}
+.conv .lab{fill:var(--muted);font-size:14px}
+.conv .cnt{fill:var(--muted);font-size:14px}
+.conv .in{fill:var(--on-accent);font-weight:600;font-size:14px}
+.conv .in-dark{fill:var(--ink);font-weight:600;font-size:14px}
+.conv rect{stroke:var(--bg);stroke-width:2}
+.conv .hot{fill:var(--accent)}
+.conv .g0{fill:color-mix(in srgb,var(--muted) 42%,var(--bg))}
+.conv .g1{fill:color-mix(in srgb,var(--muted) 24%,var(--bg))}

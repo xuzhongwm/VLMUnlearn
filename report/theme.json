@@ -1,0 +1,10 @@
+{
+  "fonts": "https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap",
+  "vars": {"font-display": "\"Newsreader\", Georgia, serif", "font-body": "\"IBM Plex Sans\", system-ui, sans-serif", "radius": "5px"},
+  "light": {"page": "#DEDFE6", "bg": "#F8F8F5", "surface": "#FFFFFF", "ink": "#171A2B", "muted": "#555A70", "line": "#D5D7E0",
+            "accent": "#2B3A8C", "on-accent": "#FFFFFF", "good": "#1F7A4D", "bad": "#B23A2E",
+            "c1": "#2B3A8C", "c2": "#D9622B", "c3": "#1B8A6B", "c4": "#9A6A00", "c5": "#7A4FA3"},
+  "dark":  {"page": "#0C0E17", "bg": "#151826", "surface": "#1E2233", "ink": "#ECEEF6", "muted": "#A3A9BF", "line": "#343A52",
+            "accent": "#9AA8F5", "on-accent": "#10142B", "good": "#62CF95", "bad": "#F0907F",
+            "c1": "#9AA8F5", "c2": "#F2A36F", "c3": "#5FD0AE", "c4": "#E3BC5C", "c5": "#C3A3EC"}
+}
