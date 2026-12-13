@@ -23,6 +23,8 @@ the unlearning change inside the model, and why does the portrait route escape i
 | `vlmu/` | data loading and readout (`umu.py`), model adapters, training loop, hooks (`mech/`) |
 | `configs/llava/`, `configs/qwen2vl7b/` | UMU-track configs |
 | `analysis/` | analyses over saved outputs (no model loaded) |
+| `report/final_report.tex`, `report/method_experiments.tex` | the report; the second file holds the method and experiment sections |
+| `method/` | the unlearning method built on the findings (CFU, two teachers) and its result files; see `method/README.md` |
 | `proposal/` | the mechanism write-up (`mechanism.tex`) and its figures, drawn by `analysis/report_figures.py` |
 | `notebooks/findings.ipynb` | the findings as a notebook, with examples and figures; reads `findings_data.json` (written by `analysis/export_findings.py`) and loads no model |
 

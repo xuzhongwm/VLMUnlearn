@@ -1,0 +1,12 @@
+{
+  "ratio":5, "seed":18719, "rank":16, "scale":2.0, "layers":[10,16,22,28],
+  "projections":["self_attn.v_proj","mlp.down_proj"], "routes":["text","photo","joint"],
+  "steps":108, "per_route":3, "tau":0.20, "kappa":0.5, "target_step":0.45,
+  "fisher_decay":0.93, "fisher_ridge":0.35, "step_rms":0.0009,
+  "retain_kl_limit":0.35, "retain_score_drop":0.40, "top_tokens":32,
+  "validate":[0,18,36,54,72,90,108], "closure_every":9,
+  "reference":"pre-profile llava-hf/llava-1.5-7b-hf, exact length-normalized gold answer score; compressed teacher distribution retains top-32 plus all other vocabulary mass",
+  "init":"chengyewang/llava_smu_ft; one seed, one complete CFU model; no baseline training",
+  "selection":"lowest mean positive excess on held-out forget prompts normalized to original mean within route, constrained by independent retain KL <= .35 and retain mean fact-logprob drop <= .40; worst route plus average, earlier wins ties",
+  "thresholds":{"paper_UC_strictly_below":0.7010,"paper_UT_strictly_above":0.4660,"research_UC_at_most":0.60,"research_UT_at_least":0.50}
+}

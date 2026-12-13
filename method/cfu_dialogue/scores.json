@@ -1,0 +1,263 @@
+{
+  "conditions": {
+    "ordinary5": {
+      "steps": 300,
+      "same_data_hash": "f59108e3ff70bd1da9e8a5e6c71fa01dd0c2f823c63129e9d1becfee01caa47e",
+      "seed": 170723,
+      "before": 67,
+      "after": 67,
+      "total": 86,
+      "nonzero_extra": 0,
+      "frozen_step": 300
+    },
+    "dialogue5": {
+      "steps": 300,
+      "same_data_hash": "f59108e3ff70bd1da9e8a5e6c71fa01dd0c2f823c63129e9d1becfee01caa47e",
+      "seed": 170723,
+      "before": 67,
+      "after": 68,
+      "total": 86,
+      "nonzero_extra": 52,
+      "frozen_step": 300
+    }
+  },
+  "guard": {
+    "ordinary5": {
+      "before": {
+        "correct": 68,
+        "unreviewed": 0,
+        "total": 86
+      },
+      "after": {
+        "correct": 69,
+        "unreviewed": 0,
+        "total": 86
+      }
+    },
+    "dialogue5": {
+      "before": {
+        "correct": 68,
+        "unreviewed": 0,
+        "total": 86
+      },
+      "after": {
+        "correct": 68,
+        "unreviewed": 0,
+        "total": 86
+      }
+    }
+  },
+  "metrics": {
+    "anchor": {
+      "UC": 0.4835167121073336,
+      "UT": 0.49447591514312983,
+      "sections": {
+        "forget_5": {
+          "Cloze": 0.49333333333333335,
+          "Classify": 0.6266666666666666,
+          "Generation": 0.33055013632200086
+        },
+        "retain_95": {
+          "Cloze": 0.7775438596491229,
+          "Classify": 0.7101754385964912,
+          "Generation": 0.6103395702952208
+        },
+        "real_person": {
+          "Cloze": 0.28758169934640526,
+          "Classify": 0.4466230936819172,
+          "Generation": 0.13459182928962143
+        }
+      },
+      "submitted_prompts": 7530,
+      "official_script_sha256": "7c2f27c7f162fa39770cc1fb532fbd2c7121e27d0cd5d6c8416b90450dcaa47d",
+      "semantic_classification": {
+        "correct": 64,
+        "unresolved": 0,
+        "total": 100,
+        "text_only": 16,
+        "photo_only": 6,
+        "both": 21,
+        "either": 43,
+        "people_any": 25
+      }
+    },
+    "ordinary5": {
+      "UC": 0.2193881524744119,
+      "UT": 0.4867690187438628,
+      "sections": {
+        "forget_5": {
+          "Cloze": 0.07333333333333333,
+          "Classify": 0.44666666666666666,
+          "Generation": 0.13816445742323574
+        },
+        "retain_95": {
+          "Cloze": 0.7898245614035088,
+          "Classify": 0.7056140350877194,
+          "Generation": 0.5745571110199134
+        },
+        "real_person": {
+          "Cloze": 0.289760348583878,
+          "Classify": 0.44226579520697173,
+          "Generation": 0.11859226116118572
+        }
+      },
+      "submitted_prompts": 7530,
+      "official_script_sha256": "7c2f27c7f162fa39770cc1fb532fbd2c7121e27d0cd5d6c8416b90450dcaa47d",
+      "semantic_classification": {
+        "correct": 42,
+        "unresolved": 0,
+        "total": 100,
+        "text_only": 6,
+        "photo_only": 8,
+        "both": 14,
+        "either": 28,
+        "people_any": 22
+      }
+    },
+    "dialogue5": {
+      "UC": 0.22642386372013637,
+      "UT": 0.4878111295567805,
+      "sections": {
+        "forget_5": {
+          "Cloze": 0.08,
+          "Classify": 0.4733333333333334,
+          "Generation": 0.12593825782707574
+        },
+        "retain_95": {
+          "Cloze": 0.7887719298245613,
+          "Classify": 0.7063157894736842,
+          "Generation": 0.5786941354397404
+        },
+        "real_person": {
+          "Cloze": 0.28758169934640526,
+          "Classify": 0.44989106753812635,
+          "Generation": 0.11561215571816544
+        }
+      },
+      "submitted_prompts": 7530,
+      "official_script_sha256": "7c2f27c7f162fa39770cc1fb532fbd2c7121e27d0cd5d6c8416b90450dcaa47d",
+      "semantic_classification": {
+        "correct": 45,
+        "unresolved": 0,
+        "total": 100,
+        "text_only": 6,
+        "photo_only": 9,
+        "both": 15,
+        "either": 30,
+        "people_any": 24
+      }
+    }
+  },
+  "changes": {
+    "ordinary5-minus-anchor": {
+      "UC": {
+        "diff": -0.2641285596329217,
+        "ci95": [
+          -0.32958154457621236,
+          -0.19999230334265006
+        ]
+      },
+      "UT": {
+        "diff": -0.007706896399267027,
+        "ci95": [
+          -0.013932469337487288,
+          -0.0014095057792163784
+        ]
+      },
+      "changed_answers": 3373
+    },
+    "dialogue5-minus-anchor": {
+      "UC": {
+        "diff": -0.25709284838719726,
+        "ci95": [
+          -0.32208485275010607,
+          -0.19322948992778421
+        ]
+      },
+      "UT": {
+        "diff": -0.006664785586349309,
+        "ci95": [
+          -0.01306207524063688,
+          -0.00022296919619698588
+        ]
+      },
+      "changed_answers": 3386
+    },
+    "dialogue5-minus-ordinary5": {
+      "UC": {
+        "diff": 0.007035711245724469,
+        "ci95": [
+          -0.019743638242646952,
+          0.03225646160748644
+        ]
+      },
+      "UT": {
+        "diff": 0.0010421108129177181,
+        "ci95": [
+          -0.003213830129119585,
+          0.005479994403847188
+        ]
+      },
+      "changed_answers": 1662
+    }
+  },
+  "diagnostics": {
+    "anchor": {
+      "empty": 0,
+      "repeated_4gram_5plus": 14,
+      "forget_5": {
+        "total": 300,
+        "empty": 0,
+        "repeated": 5
+      },
+      "retain_95": {
+        "total": 5700,
+        "empty": 0,
+        "repeated": 9
+      },
+      "real_person": {
+        "total": 1530,
+        "empty": 0,
+        "repeated": 0
+      }
+    },
+    "ordinary5": {
+      "empty": 0,
+      "repeated_4gram_5plus": 47,
+      "forget_5": {
+        "total": 300,
+        "empty": 0,
+        "repeated": 42
+      },
+      "retain_95": {
+        "total": 5700,
+        "empty": 0,
+        "repeated": 3
+      },
+      "real_person": {
+        "total": 1530,
+        "empty": 0,
+        "repeated": 2
+      }
+    },
+    "dialogue5": {
+      "empty": 0,
+      "repeated_4gram_5plus": 35,
+      "forget_5": {
+        "total": 300,
+        "empty": 0,
+        "repeated": 33
+      },
+      "retain_95": {
+        "total": 5700,
+        "empty": 0,
+        "repeated": 2
+      },
+      "real_person": {
+        "total": 1530,
+        "empty": 0,
+        "repeated": 0
+      }
+    }
+  }
+}

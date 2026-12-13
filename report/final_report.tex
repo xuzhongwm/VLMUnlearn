@@ -30,7 +30,13 @@ Inside the model, the forgetting is carried by a change of the activations at th
 refer to the person in the training questions: three or four name tokens, or the image tokens.
 Removing the change at those tokens restores the answers, and copying it into the original model
 reproduces the forgetting. The retain term of the unlearning loss is what confines the forgetting
-in this way.
+in this way. These findings give three changes to the recipe: train every way of referring to
+the person, give the forget questions the model before it learned the people as a target, and
+pair every forget question with a retain question that differs only in the person. On the
+forget-5\% task of UMU-Bench the resulting method lowers the forget score of LLaVA-1.5-7B from
+89.16 to 21.94 at a utility of 48.68, against 70.10 and 46.60 for the best published baselines.
+It does not yet stay at the never-taught level: after fine-tuning on unrelated people the
+forgotten facts partly return, most of all through the portrait.
 \end{abstract}
 
 \section{Introduction}
@@ -60,7 +66,8 @@ For text-only models, Hong et al.\ \cite{hong} show by patching layers and compo
 fine-tuning-based unlearning changes how knowledge is retrieved and leaves the stored knowledge
 in place. For vision--language models the inside of an unlearned model has not been studied.
 This report asks three questions about it: where the edit is, what it does, and why training
-puts it there. The answers are:
+puts it there. It then builds an unlearning method on the answers and tests it. The findings
+are:
 
 \begin{enumerate}
 \item \textbf{The leak is about generality, not modality.} The model forgets the questions it
@@ -70,6 +77,13 @@ was trained on and nothing else (Section~\ref{sec:leak}).
 \item \textbf{The edit is a change of those tokens' activations} that makes the model give a
 wrong value, and only for the kind of question that was trained (Section~\ref{sec:what}).
 \item \textbf{The retain term confines the forgetting} to these tokens (Section~\ref{sec:why}).
+\item \textbf{A method that follows these findings} covers every referring form, distils the
+forget questions from the model before it learned the people, and pairs each forget question
+with a retain question that differs only in the person (Section~\ref{sec:method}).
+\item \textbf{It leads the benchmark and does not yet hold.} UC 21.94 and UT 48.68 against
+70.10 and 46.60 for the best published baselines; after fine-tuning on unrelated people it
+answers 25 and 53 of 149 probes where a never-taught model answers 8 and 6
+(Section~\ref{sec:exp}).
 \end{enumerate}
 
 \section{Setting}
@@ -341,6 +355,8 @@ Qwen  & other people only & 0.18 & 0.73 & 0.94 \\
 \label{tab:sp}
 \end{table}
 
+\input{method_experiments}
+
 \FloatBarrier
 \section{Relation to earlier work}
 
@@ -358,6 +374,12 @@ Retrieval changes, the knowledge stays (text models) & Hong et al.\ \cite{hong} 
 The change is located: activations of the referring tokens, in both directions \\
 Why the forgetting is narrow & not addressed &
 The retain term confines it \\
+Two teachers for forgetting and retaining & Bad Teaching \cite{badteach} &
+The forget teacher is the model before the people were learned; all referring forms; retain
+questions paired by value \\
+Forgetting must survive fine-tuning & \cite{nevertaught} &
+Tested on a vision--language model with a never-taught control; a benchmark-leading method
+fails it \\
 \bottomrule
 \end{tabular}
 \caption{What the experiments add.}
@@ -375,6 +397,12 @@ person, so results with and without options are reported apart.
 \item The models unlearned with both forms are one run each.
 \item The retain-term experiments show that the term confines the forgetting; which property of
 the retain questions does it is tested by one experiment with a moderate effect.
+\item The method is tested on one model, one split (forget 5\%) and one training seed, in a
+setting that differs from the mechanism experiments. The baselines are quoted from the
+benchmark paper and were not retrained; plain Bad Teaching was not run.
+\item The description question of Section~\ref{sec:leak} was not asked of the CFU model.
+\item The hold test uses one fine-tuning setting, a string rule for correctness, and a
+never-taught control that is the public model, not a model retrained without the forget people.
 \end{itemize}
 
 \begin{thebibliography}{9}
@@ -385,6 +413,8 @@ the retain questions does it is tested by one experiment with a moderate effect.
 \bibitem{lora} E.~Hu et al. LoRA: Low-rank adaptation of large language models. ICLR, 2022.
 \bibitem{npo} R.~Zhang et al. Negative preference optimization: From catastrophic collapse to effective unlearning. COLM, 2024.
 \bibitem{tofu} P.~Maini et al. TOFU: A task of fictitious unlearning for LLMs. COLM, 2024.
+\bibitem{badteach} V.~S.~Chundawat et al. Can bad teaching induce forgetting? Unlearning in deep networks using an incompetent teacher. AAAI, 2023.
+\bibitem{nevertaught} Matching the never-taught level is not forgetting. arXiv:2612.09572.
 \end{thebibliography}
 
 \end{document}

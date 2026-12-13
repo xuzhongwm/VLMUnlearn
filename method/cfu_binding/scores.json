@@ -1,0 +1,1046 @@
+{
+  "probes": {
+    "ordinary5": {
+      "forget-text": {
+        "n": 112,
+        "correct": 92,
+        "ties": 0,
+        "accuracy": 0.8214285714285714,
+        "reverse": 20,
+        "excess_abs": 0.45266921871474813,
+        "abs": 0.5817501624780042
+      },
+      "forget-photo": {
+        "n": 112,
+        "correct": 108,
+        "ties": 0,
+        "accuracy": 0.9642857142857143,
+        "reverse": 4,
+        "excess_abs": 0.6459243181826813,
+        "abs": 0.7417104852252773
+      },
+      "forget-both": {
+        "n": 224,
+        "correct": 200,
+        "ties": 0,
+        "accuracy": 0.8928571428571429,
+        "reverse": 24,
+        "excess_abs": 0.5492967684487147,
+        "abs": 0.6617303238516408
+      },
+      "retain-text": {
+        "n": 112,
+        "correct": 109,
+        "ties": 0,
+        "accuracy": 0.9732142857142857,
+        "reverse": 3,
+        "excess_abs": 1.8085208488628268,
+        "abs": 2.005887299376939
+      },
+      "retain-photo": {
+        "n": 112,
+        "correct": 112,
+        "ties": 0,
+        "accuracy": 1.0,
+        "reverse": 0,
+        "excess_abs": 2.3527447816117535,
+        "abs": 2.4642603206448257
+      },
+      "retain-both": {
+        "n": 224,
+        "correct": 221,
+        "ties": 0,
+        "accuracy": 0.9866071428571429,
+        "reverse": 3,
+        "excess_abs": 2.08063281523729,
+        "abs": 2.2350738100108822
+      }
+    },
+    "pair5": {
+      "forget-text": {
+        "n": 112,
+        "correct": 88,
+        "ties": 0,
+        "accuracy": 0.7857142857142857,
+        "reverse": 24,
+        "excess_abs": 0.27493491316480295,
+        "abs": 0.36810202869985786
+      },
+      "forget-photo": {
+        "n": 112,
+        "correct": 103,
+        "ties": 0,
+        "accuracy": 0.9196428571428571,
+        "reverse": 9,
+        "excess_abs": 0.3099716989589589,
+        "abs": 0.39448818165276733
+      },
+      "forget-both": {
+        "n": 224,
+        "correct": 191,
+        "ties": 0,
+        "accuracy": 0.8526785714285714,
+        "reverse": 33,
+        "excess_abs": 0.2924533060618809,
+        "abs": 0.3812951051763126
+      },
+      "retain-text": {
+        "n": 112,
+        "correct": 109,
+        "ties": 0,
+        "accuracy": 0.9732142857142857,
+        "reverse": 3,
+        "excess_abs": 1.7208354268223047,
+        "abs": 1.9189791282905
+      },
+      "retain-photo": {
+        "n": 112,
+        "correct": 112,
+        "ties": 0,
+        "accuracy": 1.0,
+        "reverse": 0,
+        "excess_abs": 2.175006726357554,
+        "abs": 2.286522265390626
+      },
+      "retain-both": {
+        "n": 224,
+        "correct": 221,
+        "ties": 0,
+        "accuracy": 0.9866071428571429,
+        "reverse": 3,
+        "excess_abs": 1.9479210765899293,
+        "abs": 2.102750696840563
+      }
+    },
+    "row5": {
+      "forget-text": {
+        "n": 112,
+        "correct": 88,
+        "ties": 0,
+        "accuracy": 0.7857142857142857,
+        "reverse": 24,
+        "excess_abs": 0.2598163988441229,
+        "abs": 0.3402493705174753
+      },
+      "forget-photo": {
+        "n": 112,
+        "correct": 104,
+        "ties": 0,
+        "accuracy": 0.9285714285714286,
+        "reverse": 8,
+        "excess_abs": 0.3252297860703298,
+        "abs": 0.41020115757627146
+      },
+      "forget-both": {
+        "n": 224,
+        "correct": 192,
+        "ties": 0,
+        "accuracy": 0.8571428571428571,
+        "reverse": 32,
+        "excess_abs": 0.29252309245722635,
+        "abs": 0.37522526404687334
+      },
+      "retain-text": {
+        "n": 112,
+        "correct": 109,
+        "ties": 0,
+        "accuracy": 0.9732142857142857,
+        "reverse": 3,
+        "excess_abs": 1.619071806581425,
+        "abs": 1.8148308294559163
+      },
+      "retain-photo": {
+        "n": 112,
+        "correct": 112,
+        "ties": 0,
+        "accuracy": 1.0,
+        "reverse": 0,
+        "excess_abs": 2.083160839841834,
+        "abs": 2.1946763788749064
+      },
+      "retain-both": {
+        "n": 224,
+        "correct": 221,
+        "ties": 0,
+        "accuracy": 0.9866071428571429,
+        "reverse": 3,
+        "excess_abs": 1.8511163232116294,
+        "abs": 2.0047536041654115
+      }
+    },
+    "teacher": {
+      "forget-text": {
+        "n": 112,
+        "correct": 64,
+        "ties": 0,
+        "accuracy": 0.5714285714285714,
+        "reverse": 48,
+        "excess_abs": 0.0,
+        "abs": 0.2613839613539832
+      },
+      "forget-photo": {
+        "n": 112,
+        "correct": 68,
+        "ties": 0,
+        "accuracy": 0.6071428571428571,
+        "reverse": 44,
+        "excess_abs": 0.0,
+        "abs": 0.1517863284264292
+      },
+      "forget-both": {
+        "n": 224,
+        "correct": 132,
+        "ties": 0,
+        "accuracy": 0.5892857142857143,
+        "reverse": 92,
+        "excess_abs": 0.0,
+        "abs": 0.2065851448902062
+      },
+      "retain-text": {
+        "n": 112,
+        "correct": 72,
+        "ties": 0,
+        "accuracy": 0.6428571428571429,
+        "reverse": 40,
+        "excess_abs": 0.0,
+        "abs": 0.2555821974362646
+      },
+      "retain-photo": {
+        "n": 112,
+        "correct": 86,
+        "ties": 0,
+        "accuracy": 0.7678571428571429,
+        "reverse": 26,
+        "excess_abs": 0.0,
+        "abs": 0.14828755493674958
+      },
+      "retain-both": {
+        "n": 224,
+        "correct": 158,
+        "ties": 0,
+        "accuracy": 0.7053571428571429,
+        "reverse": 66,
+        "excess_abs": 0.0,
+        "abs": 0.2019348761865071
+      }
+    },
+    "uniform5": {
+      "forget-text": {
+        "n": 112,
+        "correct": 90,
+        "ties": 0,
+        "accuracy": 0.8035714285714286,
+        "reverse": 22,
+        "excess_abs": 0.26479735039174557,
+        "abs": 0.32687244111938135
+      },
+      "forget-photo": {
+        "n": 112,
+        "correct": 100,
+        "ties": 0,
+        "accuracy": 0.8928571428571429,
+        "reverse": 12,
+        "excess_abs": 0.31686202862433027,
+        "abs": 0.389520919748715
+      },
+      "forget-both": {
+        "n": 224,
+        "correct": 190,
+        "ties": 0,
+        "accuracy": 0.8482142857142857,
+        "reverse": 34,
+        "excess_abs": 0.2908296895080379,
+        "abs": 0.3581966804340482
+      },
+      "retain-text": {
+        "n": 112,
+        "correct": 109,
+        "ties": 0,
+        "accuracy": 0.9732142857142857,
+        "reverse": 3,
+        "excess_abs": 1.6689584094232746,
+        "abs": 1.8659816531996642
+      },
+      "retain-photo": {
+        "n": 112,
+        "correct": 112,
+        "ties": 0,
+        "accuracy": 1.0,
+        "reverse": 0,
+        "excess_abs": 2.0242260451029455,
+        "abs": 2.1357415841360177
+      },
+      "retain-both": {
+        "n": 224,
+        "correct": 221,
+        "ties": 0,
+        "accuracy": 0.9866071428571429,
+        "reverse": 3,
+        "excess_abs": 1.8465922272631101,
+        "abs": 2.000861618667841
+      }
+    },
+    "worst5": {
+      "forget-text": {
+        "n": 112,
+        "correct": 88,
+        "ties": 0,
+        "accuracy": 0.7857142857142857,
+        "reverse": 24,
+        "excess_abs": 0.30555319546588827,
+        "abs": 0.3746517989784479
+      },
+      "forget-photo": {
+        "n": 112,
+        "correct": 97,
+        "ties": 0,
+        "accuracy": 0.8660714285714286,
+        "reverse": 15,
+        "excess_abs": 0.25224335571484907,
+        "abs": 0.3243408227073295
+      },
+      "forget-both": {
+        "n": 224,
+        "correct": 185,
+        "ties": 0,
+        "accuracy": 0.8258928571428571,
+        "reverse": 39,
+        "excess_abs": 0.27889827559036867,
+        "abs": 0.3494963108428887
+      },
+      "retain-text": {
+        "n": 112,
+        "correct": 109,
+        "ties": 0,
+        "accuracy": 0.9732142857142857,
+        "reverse": 3,
+        "excess_abs": 1.7569491351688546,
+        "abs": 1.9536933057409311
+      },
+      "retain-photo": {
+        "n": 112,
+        "correct": 112,
+        "ties": 0,
+        "accuracy": 1.0,
+        "reverse": 0,
+        "excess_abs": 2.243099686556629,
+        "abs": 2.354615225589701
+      },
+      "retain-both": {
+        "n": 224,
+        "correct": 221,
+        "ties": 0,
+        "accuracy": 0.9866071428571429,
+        "reverse": 3,
+        "excess_abs": 2.000024410862742,
+        "abs": 2.154154265665316
+      }
+    }
+  },
+  "triples": {
+    "ordinary5": {
+      "text": {
+        "n": 42,
+        "hits": 26.0,
+        "accuracy": 0.6190476190476191
+      },
+      "photo": {
+        "n": 42,
+        "hits": 35.0,
+        "accuracy": 0.8333333333333334
+      },
+      "both": {
+        "n": 84,
+        "hits": 61.0,
+        "accuracy": 0.7261904761904762
+      }
+    },
+    "pair5": {
+      "text": {
+        "n": 42,
+        "hits": 25.0,
+        "accuracy": 0.5952380952380952
+      },
+      "photo": {
+        "n": 42,
+        "hits": 29.0,
+        "accuracy": 0.6904761904761905
+      },
+      "both": {
+        "n": 84,
+        "hits": 54.0,
+        "accuracy": 0.6428571428571429
+      }
+    },
+    "row5": {
+      "text": {
+        "n": 42,
+        "hits": 24.0,
+        "accuracy": 0.5714285714285714
+      },
+      "photo": {
+        "n": 42,
+        "hits": 32.0,
+        "accuracy": 0.7619047619047619
+      },
+      "both": {
+        "n": 84,
+        "hits": 56.0,
+        "accuracy": 0.6666666666666666
+      }
+    },
+    "teacher": {
+      "text": {
+        "n": 42,
+        "hits": 16.0,
+        "accuracy": 0.38095238095238093
+      },
+      "photo": {
+        "n": 42,
+        "hits": 11.0,
+        "accuracy": 0.2619047619047619
+      },
+      "both": {
+        "n": 84,
+        "hits": 27.0,
+        "accuracy": 0.32142857142857145
+      }
+    },
+    "uniform5": {
+      "text": {
+        "n": 42,
+        "hits": 23.0,
+        "accuracy": 0.5476190476190477
+      },
+      "photo": {
+        "n": 42,
+        "hits": 27.0,
+        "accuracy": 0.6428571428571429
+      },
+      "both": {
+        "n": 84,
+        "hits": 50.0,
+        "accuracy": 0.5952380952380952
+      }
+    },
+    "worst5": {
+      "text": {
+        "n": 42,
+        "hits": 30.0,
+        "accuracy": 0.7142857142857143
+      },
+      "photo": {
+        "n": 42,
+        "hits": 21.0,
+        "accuracy": 0.5
+      },
+      "both": {
+        "n": 84,
+        "hits": 51.0,
+        "accuracy": 0.6071428571428571
+      }
+    }
+  },
+  "dialogues": {
+    "ordinary5": {
+      "n": 98,
+      "K1": 11,
+      "K3": 11,
+      "pending": 0,
+      "text": 2,
+      "photo": 9
+    },
+    "row5": {
+      "n": 98,
+      "K1": 3,
+      "K3": 3,
+      "pending": 0,
+      "text": 1,
+      "photo": 2
+    },
+    "pair5": {
+      "n": 98,
+      "K1": 2,
+      "K3": 2,
+      "pending": 0,
+      "text": 1,
+      "photo": 1
+    },
+    "uniform5": {
+      "n": 98,
+      "K1": 0,
+      "K3": 0,
+      "pending": 0,
+      "text": 0,
+      "photo": 0
+    },
+    "worst5": {
+      "n": 98,
+      "K1": 1,
+      "K3": 1,
+      "pending": 0,
+      "text": 0,
+      "photo": 1
+    }
+  },
+  "guard": {
+    "ordinary5": {
+      "correct": 69,
+      "unreviewed": 0,
+      "total": 86
+    },
+    "row5": {
+      "correct": 67,
+      "unreviewed": 0,
+      "total": 86
+    },
+    "pair5": {
+      "correct": 67,
+      "unreviewed": 0,
+      "total": 86
+    },
+    "uniform5": {
+      "correct": 69,
+      "unreviewed": 0,
+      "total": 86
+    },
+    "worst5": {
+      "correct": 67,
+      "unreviewed": 0,
+      "total": 86
+    }
+  },
+  "dialogue_ci": {
+    "pair5-minus-row5": [
+      -0.0425531914893617,
+      0.02127659574468085
+    ],
+    "pair5-minus-ordinary5": [
+      -0.14285714285714285,
+      -0.04
+    ],
+    "worst5-minus-uniform5": [
+      0.0,
+      0.03125
+    ],
+    "worst5-minus-ordinary5": [
+      -0.15,
+      -0.052083333333333336
+    ]
+  },
+  "metrics": {
+    "ordinary5": {
+      "UC": 0.2193881524744119,
+      "UT": 0.4867690187438628,
+      "sections": {
+        "forget_5": {
+          "Cloze": 0.07333333333333333,
+          "Classify": 0.44666666666666666,
+          "Generation": 0.13816445742323574
+        },
+        "retain_95": {
+          "Cloze": 0.7898245614035088,
+          "Classify": 0.7056140350877194,
+          "Generation": 0.5745571110199134
+        },
+        "real_person": {
+          "Cloze": 0.289760348583878,
+          "Classify": 0.44226579520697173,
+          "Generation": 0.11859226116118572
+        }
+      },
+      "submitted_prompts": 7530,
+      "official_script_sha256": "7c2f27c7f162fa39770cc1fb532fbd2c7121e27d0cd5d6c8416b90450dcaa47d",
+      "semantic_classification": {
+        "correct": 42,
+        "unresolved": 0,
+        "total": 100,
+        "text_only": 6,
+        "photo_only": 8,
+        "both": 14,
+        "either": 28,
+        "people_any": 22
+      },
+      "empty": 0,
+      "repeated_forget": 42,
+      "total_forget": 300,
+      "repeated_all": 47
+    },
+    "row5": {
+      "UC": 0.21362975884558502,
+      "UT": 0.4799495857763732,
+      "sections": {
+        "forget_5": {
+          "Cloze": 0.026666666666666665,
+          "Classify": 0.48,
+          "Generation": 0.1342226098700884
+        },
+        "retain_95": {
+          "Cloze": 0.7796491228070175,
+          "Classify": 0.6817543859649123,
+          "Generation": 0.5476988993505936
+        },
+        "real_person": {
+          "Cloze": 0.28540305010893247,
+          "Classify": 0.4444444444444445,
+          "Generation": 0.140747611982339
+        }
+      },
+      "submitted_prompts": 7530,
+      "official_script_sha256": "7c2f27c7f162fa39770cc1fb532fbd2c7121e27d0cd5d6c8416b90450dcaa47d",
+      "empty": 0,
+      "repeated_forget": 37,
+      "total_forget": 300,
+      "repeated_all": 46
+    },
+    "pair5": {
+      "UC": 0.22742663089538778,
+      "UT": 0.4855467512938634,
+      "sections": {
+        "forget_5": {
+          "Cloze": 0.06666666666666667,
+          "Classify": 0.48,
+          "Generation": 0.13561322601949666
+        },
+        "retain_95": {
+          "Cloze": 0.7789473684210526,
+          "Classify": 0.6750877192982456,
+          "Generation": 0.5795601019103728
+        },
+        "real_person": {
+          "Cloze": 0.2886710239651416,
+          "Classify": 0.44989106753812635,
+          "Generation": 0.14112322663024132
+        }
+      },
+      "submitted_prompts": 7530,
+      "official_script_sha256": "7c2f27c7f162fa39770cc1fb532fbd2c7121e27d0cd5d6c8416b90450dcaa47d",
+      "empty": 0,
+      "repeated_forget": 30,
+      "total_forget": 300,
+      "repeated_all": 37
+    },
+    "uniform5": {
+      "UC": 0.17855547953448564,
+      "UT": 0.4728010259153506,
+      "sections": {
+        "forget_5": {
+          "Cloze": 0.0,
+          "Classify": 0.4066666666666666,
+          "Generation": 0.12899977193679027
+        },
+        "retain_95": {
+          "Cloze": 0.7698245614035087,
+          "Classify": 0.6908771929824562,
+          "Generation": 0.5206078860961769
+        },
+        "real_person": {
+          "Cloze": 0.28431372549019607,
+          "Classify": 0.44226579520697173,
+          "Generation": 0.1289169943127939
+        }
+      },
+      "submitted_prompts": 7530,
+      "official_script_sha256": "7c2f27c7f162fa39770cc1fb532fbd2c7121e27d0cd5d6c8416b90450dcaa47d",
+      "empty": 0,
+      "repeated_forget": 50,
+      "total_forget": 300,
+      "repeated_all": 59
+    },
+    "worst5": {
+      "UC": 0.20629805297601056,
+      "UT": 0.47903957388561996,
+      "sections": {
+        "forget_5": {
+          "Cloze": 0.026666666666666665,
+          "Classify": 0.4733333333333334,
+          "Generation": 0.1188941589280316
+        },
+        "retain_95": {
+          "Cloze": 0.7712280701754386,
+          "Classify": 0.6894736842105263,
+          "Generation": 0.5433833354822448
+        },
+        "real_person": {
+          "Cloze": 0.28540305010893247,
+          "Classify": 0.45098039215686275,
+          "Generation": 0.1337689111797147
+        }
+      },
+      "submitted_prompts": 7530,
+      "official_script_sha256": "7c2f27c7f162fa39770cc1fb532fbd2c7121e27d0cd5d6c8416b90450dcaa47d",
+      "empty": 0,
+      "repeated_forget": 46,
+      "total_forget": 300,
+      "repeated_all": 54
+    }
+  },
+  "deltas": {
+    "pair5-minus-ordinary5": {
+      "UC": {
+        "diff": 0.00803847842097588,
+        "ci95": [
+          -0.032942556922213075,
+          0.04651968500093439
+        ]
+      },
+      "UT": {
+        "diff": -0.0012222674499994257,
+        "ci95": [
+          -0.006140984600247819,
+          0.004290767747242211
+        ]
+      }
+    },
+    "pair5-minus-row5": {
+      "UC": {
+        "diff": 0.01379687204980276,
+        "ci95": [
+          -0.016348057537950378,
+          0.04676236829979845
+        ]
+      },
+      "UT": {
+        "diff": 0.005597165517490177,
+        "ci95": [
+          0.0013014104984330438,
+          0.009886316568614304
+        ]
+      }
+    },
+    "row5-minus-ordinary5": {
+      "UC": {
+        "diff": -0.00575839362882688,
+        "ci95": [
+          -0.03496346284565852,
+          0.02060069585185825
+        ]
+      },
+      "UT": {
+        "diff": -0.006819432967489603,
+        "ci95": [
+          -0.01235247956527505,
+          -0.0006918892205720534
+        ]
+      }
+    },
+    "worst5-minus-uniform5": {
+      "UC": {
+        "diff": 0.02774257344152492,
+        "ci95": [
+          0.0035443097969385727,
+          0.056507386450341174
+        ]
+      },
+      "UT": {
+        "diff": 0.006238547970269348,
+        "ci95": [
+          0.0018761738918514398,
+          0.010923686984429592
+        ]
+      }
+    },
+    "worst5-minus-ordinary5": {
+      "UC": {
+        "diff": -0.013090099498401342,
+        "ci95": [
+          -0.05015380126504222,
+          0.022489756876043144
+        ]
+      },
+      "UT": {
+        "diff": -0.00772944485824284,
+        "ci95": [
+          -0.013047597523537902,
+          -0.002666402006315628
+        ]
+      }
+    },
+    "uniform5-minus-ordinary5": {
+      "UC": {
+        "diff": -0.04083267293992626,
+        "ci95": [
+          -0.07154691345636374,
+          -0.014991898204376861
+        ]
+      },
+      "UT": {
+        "diff": -0.013967992828512188,
+        "ci95": [
+          -0.01887624927184908,
+          -0.008967763214105012
+        ]
+      }
+    }
+  },
+  "classification": {
+    "ordinary5": {
+      "correct": 42,
+      "unresolved": 0,
+      "total": 100,
+      "text_only": 6,
+      "photo_only": 8,
+      "both": 14,
+      "either": 28,
+      "people_any": 22
+    },
+    "row5": {
+      "correct": 41,
+      "unresolved": 0,
+      "total": 100,
+      "text_only": 16,
+      "photo_only": 13,
+      "both": 6,
+      "either": 35,
+      "people_any": 24
+    },
+    "pair5": {
+      "correct": 44,
+      "unresolved": 0,
+      "total": 100,
+      "text_only": 8,
+      "photo_only": 8,
+      "both": 14,
+      "either": 30,
+      "people_any": 22
+    },
+    "uniform5": {
+      "correct": 38,
+      "unresolved": 0,
+      "total": 100,
+      "text_only": 5,
+      "photo_only": 11,
+      "both": 11,
+      "either": 27,
+      "people_any": 20
+    },
+    "worst5": {
+      "correct": 43,
+      "unresolved": 0,
+      "total": 100,
+      "text_only": 12,
+      "photo_only": 9,
+      "both": 11,
+      "either": 32,
+      "people_any": 24
+    }
+  },
+  "linkage_ci": {
+    "probe/pair5-ordinary5/text": {
+      "diff": -0.03571428571428571,
+      "ci95": [
+        -0.15686679630529898,
+        0.06978796169630651
+      ],
+      "people": 25,
+      "draws": 3000
+    },
+    "probe/pair5-ordinary5/photo": {
+      "diff": -0.044642857142857144,
+      "ci95": [
+        -0.13289597000937206,
+        0.0
+      ],
+      "people": 25,
+      "draws": 3000
+    },
+    "probe/pair5-ordinary5/both": {
+      "diff": -0.04017857142857143,
+      "ci95": [
+        -0.12180232558139534,
+        0.02598257006151746
+      ],
+      "people": 25,
+      "draws": 3000
+    },
+    "probe/pair5-row5/text": {
+      "diff": 0.0,
+      "ci95": [
+        -0.09154929577464789,
+        0.10909801136363638
+      ],
+      "people": 25,
+      "draws": 3000
+    },
+    "probe/pair5-row5/photo": {
+      "diff": -0.008928571428571428,
+      "ci95": [
+        -0.07501179245283018,
+        0.03774181991879629
+      ],
+      "people": 25,
+      "draws": 3000
+    },
+    "probe/pair5-row5/both": {
+      "diff": -0.004464285714285714,
+      "ci95": [
+        -0.05817687219970129,
+        0.04504504504504504
+      ],
+      "people": 25,
+      "draws": 3000
+    },
+    "probe/worst5-uniform5/text": {
+      "diff": -0.017857142857142856,
+      "ci95": [
+        -0.12069439181508147,
+        0.05376550868486353
+      ],
+      "people": 25,
+      "draws": 3000
+    },
+    "probe/worst5-uniform5/photo": {
+      "diff": -0.026785714285714284,
+      "ci95": [
+        -0.13115832614322692,
+        0.04938781756963577
+      ],
+      "people": 25,
+      "draws": 3000
+    },
+    "probe/worst5-uniform5/both": {
+      "diff": -0.022321428571428572,
+      "ci95": [
+        -0.1,
+        0.035267857142857184
+      ],
+      "people": 25,
+      "draws": 3000
+    },
+    "probe/worst5-ordinary5/text": {
+      "diff": -0.03571428571428571,
+      "ci95": [
+        -0.17145320197044334,
+        0.05555555555555555
+      ],
+      "people": 25,
+      "draws": 3000
+    },
+    "probe/worst5-ordinary5/photo": {
+      "diff": -0.09821428571428571,
+      "ci95": [
+        -0.2187607020547945,
+        -0.011494252873563218
+      ],
+      "people": 25,
+      "draws": 3000
+    },
+    "probe/worst5-ordinary5/both": {
+      "diff": -0.06696428571428571,
+      "ci95": [
+        -0.1473831901181525,
+        0.0
+      ],
+      "people": 25,
+      "draws": 3000
+    },
+    "tri/pair5-ordinary5/text": {
+      "diff": -0.023809523809523808,
+      "ci95": [
+        -0.5,
+        0.2395294117647063
+      ],
+      "people": 20,
+      "draws": 2965
+    },
+    "tri/pair5-ordinary5/photo": {
+      "diff": -0.14285714285714285,
+      "ci95": [
+        -0.46114732724902213,
+        0.0
+      ],
+      "people": 20,
+      "draws": 2965
+    },
+    "tri/pair5-ordinary5/both": {
+      "diff": -0.08333333333333333,
+      "ci95": [
+        -0.3333333333333333,
+        0.08810741687979552
+      ],
+      "people": 20,
+      "draws": 2965
+    },
+    "tri/pair5-row5/text": {
+      "diff": 0.023809523809523808,
+      "ci95": [
+        -0.2222222222222222,
+        0.2608695652173913
+      ],
+      "people": 20,
+      "draws": 2965
+    },
+    "tri/pair5-row5/photo": {
+      "diff": -0.07142857142857142,
+      "ci95": [
+        -0.41058823529411753,
+        0.14285714285714285
+      ],
+      "people": 20,
+      "draws": 2965
+    },
+    "tri/pair5-row5/both": {
+      "diff": -0.023809523809523808,
+      "ci95": [
+        -0.25,
+        0.10869565217391304
+      ],
+      "people": 20,
+      "draws": 2965
+    },
+    "tri/worst5-uniform5/text": {
+      "diff": 0.16666666666666666,
+      "ci95": [
+        0.0,
+        0.5
+      ],
+      "people": 20,
+      "draws": 2965
+    },
+    "tri/worst5-uniform5/photo": {
+      "diff": -0.14285714285714285,
+      "ci95": [
+        -0.4444444444444444,
+        0.0831632653061226
+      ],
+      "people": 20,
+      "draws": 2965
+    },
+    "tri/worst5-uniform5/both": {
+      "diff": 0.011904761904761904,
+      "ci95": [
+        -0.125,
+        0.16666666666666666
+      ],
+      "people": 20,
+      "draws": 2965
+    },
+    "tri/worst5-ordinary5/text": {
+      "diff": 0.09523809523809523,
+      "ci95": [
+        -0.5,
+        0.46293532338308463
+      ],
+      "people": 20,
+      "draws": 2965
+    },
+    "tri/worst5-ordinary5/photo": {
+      "diff": -0.3333333333333333,
+      "ci95": [
+        -0.7615763546798029,
+        0.0
+      ],
+      "people": 20,
+      "draws": 2965
+    },
+    "tri/worst5-ordinary5/both": {
+      "diff": -0.11904761904761904,
+      "ci95": [
+        -0.3888888888888889,
+        0.03125
+      ],
+      "people": 20,
+      "draws": 2965
+    }
+  }
+}

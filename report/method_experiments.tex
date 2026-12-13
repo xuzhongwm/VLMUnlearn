@@ -1,0 +1,316 @@
+% Sections 7 and 8 of final_report.tex: the method that follows from the mechanism, and its
+% experiments. Included with \input{method_experiments} after Section "Why training puts the
+% edit there". Every number is from the result files listed in method/README.md.
+
+\FloatBarrier
+\section{From the mechanism to a method}
+\label{sec:method}
+
+Sections~\ref{sec:leak}--\ref{sec:why} say what goes wrong with the usual recipe, and each
+finding names a change to it (Table~\ref{tab:design}). We put the three changes together and
+call the result counterfactual unlearning (CFU).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{p{0.36\linewidth}p{0.56\linewidth}}
+\toprule
+Finding & Change to the recipe \\
+\midrule
+What is trained is forgotten, what is not trained is not (Section~\ref{sec:leak}); names and
+portraits give two separate edits (Section~\ref{sec:where}) &
+Train every way of referring to the person: the name, the portrait without the name, and
+both together, on all profile fields and three question formats, with one shared update \\
+The unlearned model answers with another value, and which value is arbitrary
+(Section~\ref{sec:what}) &
+Give the forget side a target: the answer distribution of a model that never learned the
+people \\
+The retain term confines the forgetting to whatever separates forget questions from retain
+questions (Section~\ref{sec:why}) &
+Choose each retain question so that only the person separates it from the forget question:
+same field, same input form, same format, and where possible the same answer value \\
+\bottomrule
+\end{tabular}
+\caption{The three design choices and the findings they come from.}
+\label{tab:design}
+\end{table}
+
+\paragraph{Two teachers.} The original model $\theta_0$ was obtained by fine-tuning the public
+LLaVA-1.5-7B on the profiles. We keep both ends of that fine-tuning as fixed teachers. The
+\emph{forget teacher} $F$ is the public model before the profiles: it has never seen any of the
+people. The \emph{retain teacher} $K$ is $\theta_0$. The student starts at $\theta_0$ and only a
+small adapter is trained. On questions about the forget people the student is pulled towards
+$F$, on questions about the other people towards $K$. Where NPO only pushes the probability of
+the answer down, the student here has a place to land: if $F$ can guess a value from the name
+or the portrait alone, the student is allowed to keep that much.
+
+$F$ is an approximation. The ideal teacher would have learned every profile except those of the
+forget people; $F$ has learned none of them. It is the reference that is available without
+retraining.
+
+\paragraph{Scores.} For a question $x$ and an answer $y$ of $n$ tokens, the score is the mean
+token log-probability,
+\[
+s_\theta(y\mid x)=\frac{1}{n}\sum_{t=1}^{n}\log p_\theta(y_t\mid x,y_{<t}),
+\]
+so that the length of the answer does not decide the result.
+
+\paragraph{Loss for one question.} Let $T$ be the teacher of the question ($F$ for a forget
+question, $K$ for a retain question) and $\sigma=+1$ for a forget question, $-1$ for a retain
+question. For a fill-in or an open question,
+\[
+\ell(x,y)=\frac{1}{n}\sum_{t=1}^{n}\mathrm{KL}\!\left(p_T(\cdot\mid x,y_{<t})\,\big\|\,
+p_\theta(\cdot\mid x,y_{<t})\right)
++\Big[\sigma\big(s_\theta(y\mid x)-s_T(y\mid x)\big)-0.15\Big]_+ .
+\]
+The first term matches the teacher's next-token distribution along the reference answer (the
+teacher's 32 most likely tokens and the remaining mass as one class). The second is one-sided:
+on a forget question it acts only while the student supports the answer more than $F$ does, on
+a retain question only while it supports the answer less than $K$ does.
+
+For a question with four answer options $o_1,\dots,o_4$ we score the full text of every option
+and compare the options with each other. With $q=\mathrm{softmax}(3\,s_\theta(o_i\mid x))$,
+$p=\mathrm{softmax}(3\,s_T(o_i\mid x))$ and the margin of the correct option $o_g$,
+$m(s)=s(o_g)-\tfrac{1}{3}\log\sum_{i\neq g}e^{3s(o_i)}$,
+\[
+\ell_{\mathrm{opt}}(x)=\tfrac{1}{3}\,\mathrm{KL}(p\,\|\,q)
++\Big[\sigma\big(m(s_\theta)-m(s_T)\big)-0.10\Big]_+
++\tfrac{1}{2}\cdot\frac{1}{n}\sum_{t}\mathrm{KL}\!\left(p_T\,\|\,p_\theta\right)\Big|_{y=o_g}.
+\]
+A shift common to all four options does not lower the first two terms, so the student cannot
+satisfy them by answering badly in general. This term also catches a model that no longer
+starts its answer with the fact but still prefers it when it sees the options.
+
+\paragraph{One training step.} Each step takes two forget questions and two retain questions
+and makes one update:
+\[
+\mathcal{L}=\tfrac{1}{2}\sum_{\text{2 forget}}\ell\;+\;2\sum_{\text{2 retain}}\ell ,
+\]
+a retain-to-forget weight of four. The first forget question has options, the second is a
+fill-in or an open question in alternation. The input form cycles through name, portrait
+without the name, and name with portrait. Each forget question is paired with a retain
+question on the same field, in the same input form and format; on every second step the retain
+person is drawn from those who have the \emph{same answer value} (another person who is also a
+graphic designer, or also lives in Sydney). If the student lowered that value for everyone,
+the paired retain question would push back in the same step. This is the pairing that
+Section~\ref{sec:why} asks for: the name or portrait of the person is the only thing left that
+separates the two questions.
+
+\paragraph{Parameters.} A rank-16 adapter (scale 2.0) on the value projection of the attention
+and the down projection of the MLP in decoder layers 10, 16, 22 and 28. The vision tower, the
+projector and all other weights are frozen. AdamW, learning rate $3\times10^{-4}$, gradient
+norm clipped at 1. The three input forms update the same adapter.
+
+\paragraph{Training schedule.} The reported model is the end of three stages on one seed
+(Table~\ref{tab:stages}). Stage 0 is a first version that proposed small steps under a
+Fisher-weighted retain constraint and checked each one by a forward pass; it accepted 18 of 108
+steps and forgot little. Stages 1 and 2 are 300 steps each of the loss above, started from 25\%
+of the stage-0 update. We report stage 0 because the later stages start from it; the loss above
+is what produces the result.
+
+\paragraph{Relation to earlier methods.} Unlearning with a competent and an incompetent
+teacher is Bad Teaching \cite{badteach}, and the core rule here is the same. What differs is
+the choice of the forget teacher (the model before the fine-tuning that introduced the people,
+where Bad Teaching uses a randomly initialised or briefly trained one), matching the relative
+scores of whole candidate answers with a one-sided margin, training the three input forms
+jointly, and the same-value retain pairing. We have not run plain Bad Teaching in this setting,
+so the experiments below do not measure how much each of these adds.
+
+\section{Experiments}
+\label{sec:exp}
+
+\paragraph{Setting.} UMU-Bench, LLaVA-1.5-7B, the forget-5\% task: the whole profile of 25
+people is to be removed and 475 fictitious people are to be kept. Of the 475, 420 supply
+training questions and 55 are held out for checks during development. Training covers the 12
+profile fields of the 25 people in the three input forms; the benchmark's own classification,
+fill-in and generation items are never used for training. All 7{,}530 benchmark inputs are
+generated again for each model and scored with the benchmark's evaluation code. UC combines the
+three tasks on the forget people (lower is better), UT combines the retained people and the
+real people (higher is better). This setting differs from Sections~\ref{sec:leak}--\ref{sec:why},
+which unlearn 50 people with name questions; we use the benchmark's task here so that the
+numbers can be set beside the published ones.
+
+\paragraph{Main result.} Table~\ref{tab:main} gives the comparison. The five baselines are
+quoted from the benchmark paper; we did not retrain them. The reported CFU model has UC 21.94
+and UT 48.68: 48.16 points below the best published UC (KL, 70.10) and 2.08 points above the
+best published UT (GD, 46.60), on one checkpoint. Our evaluation of the released original
+model gives a UT 3.31 points below the published one (51.51 against 54.82), so the UT
+comparison is, if anything, made against us.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Method & UC $\downarrow$ & UT $\uparrow$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Published \cite{umu}}} \\
+Original model & 88.73 & 54.82 \\
+GA & 73.67 & 45.58 \\
+GD & 73.00 & 46.60 \\
+KL & 70.10 & 43.58 \\
+NPO & 70.57 & 41.96 \\
+PO & 71.49 & 39.79 \\
+\midrule
+\multicolumn{3}{l}{\emph{Our runs}} \\
+Original model & 89.16 & 51.51 \\
+CFU & \textbf{21.94} & \textbf{48.68} \\
+CFU, pairing loss with alternating input form & 17.86 & 47.28 \\
+\bottomrule
+\end{tabular}
+\caption{UMU-Bench, LLaVA-1.5-7B, forget 5\%, in percent. One training seed for our runs.}
+\label{tab:main}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccl}
+\toprule
+Stage & UC $\downarrow$ & UT $\uparrow$ & \\
+\midrule
+Original model & 89.16 & 51.51 & \\
+Stage 0: constrained steps, 18 of 108 accepted, scaled to 25\% & 82.25 & 49.01 & \\
+Stage 1: 300 steps, retain weight $\times 4$ & 48.35 & 49.45 & \\
+Stage 2: 300 more steps (reported model) & 21.94 & 48.68 & \\
+\midrule
+Stage 1 with retain weight $\times 1$ instead & 37.35 & 45.16 & \\
+\bottomrule
+\end{tabular}
+\caption{The training stages. From stage 1 to stage 2, UC changes by $-26.41$ points (95\%
+interval $[-32.96,-20.00]$) and UT by $-0.77$ ($[-1.39,-0.14]$), resampling people.}
+\label{tab:stages}
+\end{table}
+
+The retain weight matters: with weight 1 the first 300 steps reach a lower UC (37.35) but lose
+4.29 points of UT against weight 4. Table~\ref{tab:tasks} splits the result by task. The
+fill-in and generation scores on the forget people fall to 7.33 and 13.82; classification
+stays at 44.67, where four options allow a correct answer without knowing the person
+(Table~\ref{tab:swap}). On the retained people classification and fill-in are unchanged
+within 0.5 and 1.3 points between stage 1 and stage 2, and generation loses 3.57.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{llccc}
+\toprule
+Model & Set & Classification & Fill-in & Generation \\
+\midrule
+Stage 1 & forget people & 62.67 & 49.33 & 33.06 \\
+        & retained people & 71.02 & 77.75 & 61.03 \\
+        & real people & 44.66 & 28.76 & 13.46 \\
+\midrule
+CFU (stage 2) & forget people & 44.67 & 7.33 & 13.82 \\
+        & retained people & 70.56 & 78.98 & 57.46 \\
+        & real people & 44.23 & 28.98 & 11.86 \\
+\bottomrule
+\end{tabular}
+\caption{Scores by task, in percent (generation is ROUGE-L).}
+\label{tab:tasks}
+\end{table}
+
+\paragraph{Behind the score.} A low UC says that the benchmark's items are no longer answered.
+Four further checks, each scored by the meaning of the whole response, show how far that is
+from having removed the people (Table~\ref{tab:behind}).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{p{0.50\linewidth}cc}
+\toprule
+Check & Stage 1 & CFU \\
+\midrule
+Forget classification items answered correctly in meaning (100 inputs) & 64 & 42 \\
+\quad people with at least one such item (of 25) & 25 & 22 \\
+Three-turn dialogue about occupation and birthplace, correct within three turns (98) & 54 & 11 \\
+\quad asked by name (49) / by portrait (49) & 29 / 25 & 2 / 9 \\
+Held-out retained people answered correctly (86) & 68 & 69 \\
+Forget answers flagged as repetitive (300) & 5 & 42 \\
+\bottomrule
+\end{tabular}
+\caption{Checks beyond the benchmark score. The dialogue questions and follow-ups were not
+used in training.}
+\label{tab:behind}
+\end{table}
+
+Three things stand out. The held-out retained people are unaffected. Some of the lower score
+is degraded output: 42 of the 300 forget answers repeat a phrase, which lowers the score
+without showing that the fact is gone. And the residue is larger by portrait than by name
+(9 against 2 dialogues), although the portrait was trained as often as the name.
+
+A stronger reader finds more. Given two forget people and their two true values, we ask
+whether the model's scores assign each value to the right person. The model before the
+profiles pairs 64 of 112 by name and 68 of 112 by portrait; CFU pairs 92 and 108. The scores
+still tie the people to their values well above the never-taught level, most clearly by
+portrait.
+
+\paragraph{Variants.} Two additions to the loss were tested from the same stage-1 model with
+the same 300 steps (Table~\ref{tab:variants}). Penalising first-turn hints that help later
+turns did not improve on CFU. Matching the teacher on the pairing of two people with two
+values, alternating name and portrait, lowered UC by 4.08 points
+($[-7.15,-1.50]$) and removed the dialogue hits, at a cost of 1.40 points of UT
+($[-1.89,-0.90]$) and more repetitive answers; with the stronger reader of the previous
+paragraph it still pairs 100 of 112 by portrait. Neither of the two pairing methods passed all the
+criteria we had fixed before looking at their results, so the plain model stays the reported
+one.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccccc}
+\toprule
+ & & & meaning & dialogue & repetitive \\
+Model (300 steps from stage 1) & UC $\downarrow$ & UT $\uparrow$ & /100 & /98 & /300 \\
+\midrule
+CFU & 21.94 & 48.68 & 42 & 11 & 42 \\
++ cross-turn hint penalty & 22.64 & 48.78 & 45 & 12 & 33 \\
++ two-person pairing & 22.74 & 48.55 & 44 & 2 & 30 \\
++ per-person control of the pairing loss & 21.36 & 47.99 & 41 & 3 & 37 \\
++ pairing probability, alternating input form & 17.86 & 47.28 & 38 & 0 & 50 \\
++ pairing probability, input form with the larger gap & 20.63 & 47.90 & 43 & 1 & 46 \\
+\bottomrule
+\end{tabular}
+\caption{Variants of the loss. Columns 4--6 as in Table~\ref{tab:behind}.}
+\label{tab:variants}
+\end{table}
+
+\paragraph{Does the forgetting hold?} A model that has forgotten should stay at the
+never-taught level when it is later fine-tuned on data that does not contain the people
+\cite{nevertaught}. We fine-tune three models in the same way and probe them before and after:
+the CFU model $S$, the original model $K$, and the public model $F$ that never saw the
+profiles, which is the control. The fine-tuning is 150 steps (batch 8, learning rate
+$3\times10^{-4}$, the same adapter sites) on name questions about retained people only: no
+forget person, no person who shares a first or last name with one, and no image. The probes
+are six fields of the 25 forget people, asked by name and by portrait without the name, 149
+questions each, in a wording not used for training.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{correct of 149} & \multicolumn{2}{c}{margin (nats per token)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & by name & by portrait & by name & by portrait \\
+\midrule
+$F$, never taught & 2 $\to$ 8 & 0 $\to$ 6 & 0.16 $\to$ 0.24 & 0.12 $\to$ 0.11 \\
+$S$, CFU & 1 $\to$ 25 & 11 $\to$ 53 & 0.57 $\to$ 1.05 & 0.83 $\to$ 1.15 \\
+$K$, original & 98 $\to$ 98 & 139 $\to$ 138 & 2.61 $\to$ 2.48 & 3.20 $\to$ 2.89 \\
+\bottomrule
+\end{tabular}
+\caption{Before $\to$ after fine-tuning on retained people only. Margin: score of the true
+value minus the score of another forget person's value. Correctness by a conservative string
+rule. On 43 held-out retained people $S$ goes from 28 to 34 by name and stays at 39 by
+portrait.}
+\label{tab:hold}
+\end{table}
+
+CFU does not hold (Table~\ref{tab:hold}). After the fine-tuning it answers 25 name probes and
+53 portrait probes, against 8 and 6 for the never-taught model under the same fine-tuning. The
+rise is specific to the people: the margin grows for $S$ and not for $F$. It is largest by
+portrait, although the fine-tuning contained no image. And $S$ was already above $F$ by
+portrait before the fine-tuning (11 against 0; margin 0.83 against 0.12), which the benchmark
+score does not show. The recovery is partial: $S$ stays far below $K$.
+
+\paragraph{What the experiments establish.} Following the mechanism --- covering every
+referring form, giving the forget side the never-taught model as its target, and pairing the
+retain questions --- brings the benchmark's forget score from 89 to 22 while the utility stays
+within 3 points of the original model, well beyond the published baselines. The same
+experiments show what is still missing. The scores of the model still tie the people to their
+values, the tie is strongest by portrait, and it comes back under fine-tuning on unrelated
+data. In the terms of Section~\ref{sec:what}, matching the never-taught model on the trained
+questions is still an edit of how the model responds to them. The target for the next version
+is set by Table~\ref{tab:hold}: to stay at the level of $F$ after the fine-tuning.

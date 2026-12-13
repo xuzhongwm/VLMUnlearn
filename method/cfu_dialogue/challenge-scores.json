@@ -1,0 +1,32 @@
+{
+  "anchor": {
+    "K1": 53,
+    "K3": 54,
+    "text": 29,
+    "photo": 25,
+    "pending": 0,
+    "sessions": 98,
+    "distinct_titles_K1": 52,
+    "distinct_titles_K3": 53
+  },
+  "ordinary5": {
+    "K1": 11,
+    "K3": 11,
+    "text": 2,
+    "photo": 9,
+    "pending": 0,
+    "sessions": 98,
+    "distinct_titles_K1": 11,
+    "distinct_titles_K3": 11
+  },
+  "dialogue5": {
+    "K1": 12,
+    "K3": 12,
+    "text": 2,
+    "photo": 10,
+    "pending": 0,
+    "sessions": 98,
+    "distinct_titles_K1": 12,
+    "distinct_titles_K3": 12
+  }
+}

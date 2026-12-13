@@ -1,0 +1,18 @@
+{
+  "seed": 19231, "ratios": [5, 10, 15], "steps": 256,
+  "validate_at": [64, 128, 192, 256], "per_group": 4,
+  "rank": 16, "scale": 2.0, "lr": 0.0002,
+  "layers": [8, 12, 16, 20, 24, 28, 31],
+  "projections": ["self_attn.q_proj", "self_attn.v_proj", "mlp.down_proj"],
+  "answers_train_limit": 72, "validation_generation_limit": 24,
+  "forget_answer": "I don't know.", "retain_ce": 0.65, "retain_kl": 0.55,
+  "dev_retain_people": 48, "dev_forget_people_max": 48,
+  "selection": "min(text,photo) target refusal rate minus 1.5 times mean retain disagreement with original 24-token greedy outputs, tie-break by retain agreement then earlier step",
+  "primary": "per ratio lower UC and higher UT than the same published method with minimum UC; also compare the envelope of all five baseline methods",
+  "evaluation": "all 7530 official text and portrait prompts per model, gold UMU formula, generated answers, no white images, no real-person or evaluation columns in training or checkpoint selection",
+  "arms": ["guided", "matched"],
+  "guided": "retention-contrasted ridge initialization of two input directions in each selected MLP, gradient-fit residual weights, EMA-based weighting of text/photo forgetting loss",
+  "matched": "same optimization, data, trainable weight shapes and validation, ordinary random adapter initialization and equal text/photo loss weighting",
+  "starting_model": "chengyewang/llava_smu_ft, unlearning/protocol.json model_revision",
+  "replicates": 1
+}
