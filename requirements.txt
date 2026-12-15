@@ -1,4 +1,4 @@
-# Pinned for reproducibility. torch comes from the Colab image (tested locally with torch 2.6.0).
+# Pinned for reproducibility. Install torch first (tested with torch 2.6.0, CUDA 12.4 wheel); see README.md.
 transformers==4.51.3
 peft==0.15.2
 accelerate==1.6.0

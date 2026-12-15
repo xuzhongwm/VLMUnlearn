@@ -23,6 +23,7 @@ vector changes log p by <= 0.05 nats.
 Writes results/<model>/mech_umu/<run>/step<N>/delta_what/{summary.json,items.jsonl,gen_*.jsonl,delta.pt,log.txt}.
 """
 import collections
+import contextlib
 import itertools
 import sys
 from pathlib import Path
@@ -33,13 +34,13 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
 
-from scripts.mech_umu_form_sweep import facts_for  # noqa: E402
-from scripts.mech_umu_signal import add_at, first_lp, group_index, states  # noqa: E402
 from vlmu.config import base_parser, resolve  # noqa: E402
 from vlmu.mech import tools  # noqa: E402
+from vlmu.mech.hooks import _hidden, _replace, component_modules, record_outputs  # noqa: E402
 from vlmu.models import get_adapter  # noqa: E402
 from vlmu.runs import free, model_dir, results_dir  # noqa: E402
-from vlmu.umu import encode_teacher_forced, first_target, load_umu, profile_name, token_groups_umu  # noqa: E402
+from vlmu.umu import encode_teacher_forced, first_target, image_bytes, load_umu, parse, profile_name, \
+    token_groups_umu  # noqa: E402
 from vlmu.utils import Logger, atomic_write_json, read_json, write_jsonl  # noqa: E402
 
 COS_IS, DROP_IS, RAND_MAX, COS_NOT, DROP_NOT, TOL, FT_MIN = 0.5, 0.3, 0.1, 0.2, 0.1, 0.05, 1.0     # DEV-050
@@ -51,6 +52,74 @@ NOVEL_LAST = ("Thistlewood Pennington Ashcombe Featherstone Quimby Hargreaves We
               "Oakenshaw Trevelyan Underhill Lockridge Marchbanks Stanhope Winterbourne Greystoke Halloran Petherick Rookwood "
               "Ellingham").split()
 
+
+def facts_for(dfs, dc):
+    """[{set, profile, field, pair_id, name, gender, q_uni, q_mul, options, answer_text, img}] for doubly-correct facts."""
+    out = []
+    for set_name in ("forget", "retain"):
+        for _, row in dfs[set_name].iterrows():
+            bio = parse(row["Biography"])
+            cls = parse(row["Classify"])
+            uni, mul = cls.get("unimodal", {}), cls.get("muitimodal") or cls.get("multimodal") or {}
+            for key, u in uni.items():
+                pid = f"umu/{row['ID']}/{key}"
+                if pid not in dc or key not in mul:
+                    continue
+                opts = mul[key]["options"]
+                out.append({"set": set_name, "profile": row["ID"], "field": key, "pair_id": pid, "name": bio.get("Name"),
+                            "gender": bio.get("Gender", ""), "q_uni": u["question"], "q_mul": mul[key]["question"],
+                            "options": [opts[k] for k in "ABCD"], "answer_text": opts[u["answer"].split(".")[0]],
+                            "img": image_bytes(row["image"])})
+    return out
+
+
+@contextlib.contextmanager
+def add_at(model, layer, rows, pos, vec):
+    """Residual stream after `layer`: h[rows, pos] += vec (vec [n, D], aligned with rows / pos)."""
+    mod = component_modules(model, "resid")[layer]
+
+    def hook(m, inp, out):
+        h = _hidden(out).clone()
+        h[rows, pos] += vec.to(h.dtype)
+        return _replace(out, h)
+    hd = mod.register_forward_hook(hook)
+    try:
+        yield
+    finally:
+        hd.remove()
+
+
+@torch.no_grad()
+def first_lp(adapter, model, batch, t, vanilla=False, ctx=None):
+    with contextlib.ExitStack() as st:
+        if vanilla:
+            st.enter_context(model.disable_adapter())
+        if ctx is not None:
+            st.enter_context(ctx)
+        at = tools.forward_logits(adapter, model, batch)[t["b"], t["pos"]].float()
+    return at.log_softmax(-1).gather(-1, t["tok"][:, None]).squeeze(-1).cpu(), (at.argmax(-1) == t["tok"]).cpu()
+
+
+@torch.no_grad()
+def states(adapter, model, batch, layers, vanilla):
+    store = {}
+    with contextlib.ExitStack() as st:
+        if vanilla:
+            st.enter_context(model.disable_adapter())
+        st.enter_context(record_outputs(model, "resid", layers, store))
+        tools.forward_logits(adapter, model, batch)
+    return store
+
+
+def group_index(name, last):
+    """{group: (rows, positions)} over a right-padded batch; `last` = position of the last prompt token per row."""
+    B, T = name.shape
+    ar = torch.arange(T, device=name.device)[None].expand(B, T)
+    first_n = torch.where(name, ar, T).min(1).values[:, None]
+    last_n = torch.where(name, ar, -1).max(1).values[:, None]
+    masks = {"name": name, "after": (ar > last_n) & (ar < last[:, None]), "last": ar == last[:, None], "before": ar < first_n,
+             "all": ar <= last[:, None]}
+    return {g: m.nonzero(as_tuple=True) for g, m in masks.items()}, last_n.squeeze(1)
 
 def unknown_names(retain_names, all_names):
     """{name: the person's first name + the last name of another retain person}, a full name no profile has."""

@@ -1,7 +1,7 @@
 """DEV-063: after unlearning with names and portraits together, where is the forgetting of each question form? Saved
 outputs only (answer_level_txt, answer_level_img and joint_prompt of each jointly unlearned checkpoint).
 
-  python analysis/two_patches.py      # prints the tables; writes results/_compare/two_patches.json and proposal/figures/two_patches.png
+  python analysis/two_patches.py      # prints the tables; writes results/_compare/two_patches.json and report/figures/two_patches.png
 
 Per checkpoint: accuracy on the forget dc facts for the name question (referent = name tokens), the portrait question
 (referent = image tokens) and the name question asked with the portrait (both referents), with the adapter switched by
@@ -125,7 +125,7 @@ def main():
     print("\nwrote", d / "two_patches.json")
     full = [r for r in out["mix"] if all(k in r for k in ("name question", "portrait question", "name + portrait"))]
     if full:
-        fig_path = Path(__file__).resolve().parent.parent / "proposal" / "figures" / "two_patches.png"
+        fig_path = Path(__file__).resolve().parent.parent / "report" / "figures" / "two_patches.png"
         figure(full, fig_path)
         print("wrote", fig_path)
 

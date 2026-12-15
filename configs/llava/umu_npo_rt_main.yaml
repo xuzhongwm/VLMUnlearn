@@ -1,0 +1,9 @@
+# The LLaVA recipe behind the report's runs: umu_npo_rt.yaml with a stronger retain term (weight 5, 200 retain people),
+# lr 2e-4 and 4 epochs (300 steps). 100 other retain people are kept for the readout.
+#   python scripts/unlearn_umu.py --config configs/llava/umu_npo_rt_main.yaml      # run id umu_npo_rt_txt_lr2e-04_s0_gate_rw5n200
+# Other training forms and seeds: --set unlearn.modality=img|mix unlearn.seed=1 (the run id changes with them).
+base: umu_npo_rt.yaml
+umu: {n_retain_unlearn: 200, n_retain_eval: 100}
+unlearn: {retain_weight: 5}
+train: {lr: 2.0e-4, max_epochs: 4}
+run_tag: gate_rw5n200

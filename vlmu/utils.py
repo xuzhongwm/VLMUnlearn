@@ -136,7 +136,7 @@ def tracked_run(results_dir, run_dir, run_id, job):
     log_run(results_dir, run_id, job, "started", 0)
     try:
         yield
-    except BaseException as e:  # includes KeyboardInterrupt (Colab "stop")
+    except BaseException as e:  # includes KeyboardInterrupt
         tb = traceback.format_exc()
         (run_dir / "FAILED").write_text(f"{now()}\n{tb}")
         log_run(results_dir, run_id, job, "failed" if isinstance(e, Exception) else "interrupted",

@@ -218,3 +218,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Default output root of the scripts (see vlmu/config.py); set $VLMU_ROOT to put it elsewhere
+/outputs/

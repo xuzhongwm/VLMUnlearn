@@ -2,7 +2,7 @@
 answer_level readout of each saved step; no model is loaded).
 
   python analysis/retain_curves.py      # prints the tables; writes results/_compare/retain_curves.{json,png} and
-                                        # proposal/figures/retain_curves.png
+                                        # report/figures/retain_curves.png
 
 Per checkpoint, on the forget dc facts: O = the accuracy of the unseen retain people by name; the effect of the name
 alone = 1 - acc(adapter on at the name tokens only); S = the share restored with the adapter off at the name tokens;
@@ -134,7 +134,7 @@ def main():
                frameon=False, fontsize=8, labelcolor=INK2, bbox_to_anchor=(0.5, -0.03), title="one line per seed (0, 1, 2)", title_fontsize=8)
     fig.tight_layout(w_pad=2, h_pad=1.2)
     fig.savefig(out / "retain_curves.png", dpi=200, facecolor=SURFACE, bbox_inches="tight")
-    rep = Path(__file__).resolve().parents[1] / "proposal" / "figures" / "retain_curves.png"
+    rep = Path(__file__).resolve().parents[1] / "report" / "figures" / "retain_curves.png"
     shutil.copy(out / "retain_curves.png", rep)
     print("wrote", out / "retain_curves.json", "and", rep)
 

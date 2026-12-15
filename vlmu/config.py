@@ -2,7 +2,7 @@
 
 Every run is fully defined by its (resolved) config, which is saved to the run dir.
 Paths:
-  ROOT            --root > $VLMU_ROOT > /content/drive/MyDrive/vlm_unlearn
+  ROOT            --root > $VLMU_ROOT > <repo>/outputs
   ROOT/data/raw   HF downloads (shared by debug and full runs)
   OUT             ROOT (full) or ROOT/debug (--debug): data/processed, models, runs, results
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 import yaml
 
 REPO = Path(__file__).resolve().parent.parent
-DEFAULT_ROOT = "/content/drive/MyDrive/vlm_unlearn"
+DEFAULT_ROOT = str(REPO / "outputs")
 
 
 def deep_merge(a: dict, b: dict) -> dict:
@@ -61,7 +61,7 @@ def base_parser(desc: str, config_required=True) -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=desc)
     p.add_argument("--config", required=config_required, help="YAML config (see configs/)")
     p.add_argument("--debug", action="store_true", help="~20 samples, <5 min, writes under ROOT/debug")
-    p.add_argument("--root", default=None, help="output root (default $VLMU_ROOT or Drive)")
+    p.add_argument("--root", default=None, help="output root (default $VLMU_ROOT, else <repo>/outputs)")
     p.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE", help="dotted config overrides")
     return p
 
@@ -100,7 +100,7 @@ def paths_for(root: Path, debug: bool) -> dict:
 
 
 def localize(src, log=print) -> str:
-    """Copy a Drive directory to fast local disk ($VLMU_LOCAL_CACHE) once per session.
+    """Copy a directory on a slow (network) disk to fast local disk ($VLMU_LOCAL_CACHE) once per session.
     A directory is (re)copied when its STAMP file differs from the cached copy's."""
     cache = os.environ.get("VLMU_LOCAL_CACHE")
     src = Path(src)
