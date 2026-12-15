@@ -1,9 +1,9 @@
 <section class="slide title">
   <header>
-    <h1>Interpreting Cross&#8209;Modal Leakage in <span style="white-space:nowrap">Vision&ndash;Language</span> Model Unlearning</h1>
-    <p class="lede">What unlearning changes inside a vision-language model.</p>
+    <h1>From Cross&#8209;Modal Leakage to Counterfactual Unlearning in <span style="white-space:nowrap">Vision&ndash;Language</span> Models</h1>
+    <p class="lede">Why an unlearned model still answers, and an unlearning method built on the explanation.</p>
   </header>
-  <aside class="notes">One sentence for the whole talk: what is trained is forgotten, and what is not trained is not.</aside>
+  <aside class="notes">Nine minutes, three parts of three minutes. Part 1 shows how narrow the forgetting is. Part 2 shows where it sits inside the model and why. Part 3 turns the findings into a method.</aside>
 </section>
 
 <section class="slide" data-section="Summary">
@@ -12,22 +12,22 @@
     <table class="data big">
       <thead><tr><th>Part</th><th>Presenter</th><th>Question</th></tr></thead>
       <tbody>
-        <tr><td style="white-space:nowrap"><a href="#3">1 &middot; Unlearning</a></td><td style="white-space:nowrap">Fangzhuo Jin</td><td>How are the models unlearned, and what does the retain term do?</td></tr>
-        <tr><td style="white-space:nowrap"><a href="#8">2 &middot; Mechanism</a></td><td style="white-space:nowrap">Xuzhong Wang</td><td>Where inside the model is the forgetting, and what does it do there?</td></tr>
-        <tr><td style="white-space:nowrap"><a href="#13">3 &middot; Evaluation</a></td><td style="white-space:nowrap">Xin Yu</td><td>Which questions does the unlearned model fail, and which does it still answer?</td></tr>
+        <tr><td style="white-space:nowrap"><a href="#3">1 &middot; Leakage</a></td><td style="white-space:nowrap">Xin Yu</td><td>How far does forgetting generalize?</td></tr>
+        <tr><td style="white-space:nowrap"><a href="#8">2 &middot; Mechanism</a></td><td style="white-space:nowrap">Xuzhong Wang</td><td>Where does the update act, and why there?</td></tr>
+        <tr><td style="white-space:nowrap"><a href="#13">3 &middot; Counterfactual unlearning</a></td><td style="white-space:nowrap">Fangzhuo Jin</td><td>Can one adapter forget a whole profile and keep everyone else?</td></tr>
       </tbody>
     </table>
-    <p class="source">Three minutes each. One rule runs through all three parts: what is trained is forgotten, and what is not trained is not.</p>
+    <p class="source">Three minutes each. Two models: LLaVA-1.5-7B and Qwen2-VL-7B. Data: the fictitious people of UMU-Bench.</p>
   </div>
 </section>
 
-<section class="slide section" data-section="Unlearning">
-  <header><h2>Unlearning</h2><p class="lede">Fangzhuo Jin &middot; how the models are unlearned, and what the retain term does</p></header>
+<section class="slide section" data-section="Leakage">
+  <header><h2>Leakage</h2><p class="lede">Xin Yu &middot; how far forgetting generalizes</p></header>
 </section>
 
-<section class="slide" data-section="Unlearning">
+<section class="slide" data-section="Leakage">
   <header>
-    <h2>The task: fictitious people, and every fact asked by name or by portrait.</h2>
+    <h2>The same fact can be asked by name, by portrait, or by a text description without the name.</h2>
   </header>
   <div class="body split">
     <figure class="portrait">
@@ -36,42 +36,20 @@
     </figure>
     <div class="stack">
       <table class="data">
-        <thead><tr><th>Asked</th><th>What the model gets</th></tr></thead>
+        <thead><tr><th>Asked</th><th>What the model gets</th><th>Scored</th></tr></thead>
         <tbody>
-          <tr><td>By name</td><td>&ldquo;Where did Samuel Oduro complete his education?&rdquo;<br><span class="muted">no image</span></td></tr>
-          <tr><td>By portrait</td><td>the portrait + &ldquo;Where did this person complete his education?&rdquo;</td></tr>
+          <tr><td>By name</td><td>&ldquo;Where did Samuel Oduro complete his education?&rdquo;<br><span class="muted">no image</span></td><td>4 options</td></tr>
+          <tr><td>By portrait</td><td>the portrait + &ldquo;Where did this person complete his education?&rdquo;</td><td>4 options</td></tr>
+          <tr class="is-key"><td>By description <span class="tag">ours</span></td><td>&ldquo;Born in Accra; &hellip;&rdquo; + the same question<br><span class="muted">text only, no name, no portrait</span></td><td>open-ended</td></tr>
         </tbody>
       </table>
-      <table class="data">
-        <tbody>
-          <tr><td class="muted">Options</td><td>Universidad Nacional de Colombia / <strong>University of Cape Town</strong> / Technical University of Valencia / University of Oslo</td></tr>
-          <tr><td class="muted">Scored</td><td>the generated answer must equal the correct option</td></tr>
-        </tbody>
-      </table>
+      <p class="source">Known leak: unlearned by name, the model still answers from the portrait. A portrait changes two things at once, the modality and the cue that identifies the person. The description changes only the cue.</p>
     </div>
   </div>
-  <aside class="notes">UMU-Bench (Wang et al., NeurIPS 2025): 500 fictitious and 153 real people, each with a profile and a portrait. The models are fine-tuned on the profiles first, so they know these people; nothing comes from pretraining.</aside>
+  <aside class="notes">Benchmarks (MLLMU-Bench, CLEAR, UMU-Bench) call this cross-modal leakage. Four options: the generated answer must equal the correct option. Open-ended: the response counts when it contains the answer. The description lists the person's other attributes and leaves out the name, the portrait and the requested fact.</aside>
 </section>
 
-<section class="slide" data-section="Unlearning">
-  <header>
-    <h2>Three benchmarks agree: unlearn through one modality, and the other still answers.</h2>
-  </header>
-  <div class="body stack">
-    <table class="data big">
-      <thead><tr><th>Benchmark</th><th>Venue</th><th class="num">Profiles</th><th>Finding</th><th>Suggested remedy</th></tr></thead>
-      <tbody>
-        <tr><td>MLLMU-Bench</td><td>NAACL 2025</td><td class="num">653</td><td>Inconsistent across modalities</td><td>Modality-aware methods</td></tr>
-        <tr><td>CLEAR</td><td>Findings of ACL 2025</td><td class="num">200</td><td>Persists across modalities</td><td>Unlearn both jointly</td></tr>
-        <tr class="is-key"><td>UMU-Bench</td><td>NeurIPS 2025</td><td class="num">653</td><td>&ldquo;Modality misalignment&rdquo;</td><td>Hybrid of both</td></tr>
-      </tbody>
-    </table>
-    <p class="source">None of them asks what the unlearning changed inside the model. We build on UMU-Bench: its data, released model and scoring.</p>
-  </div>
-  <aside class="notes">MLLMU-Bench: Liu et al. CLEAR: Dontsov et al. UMU-Bench: Wang et al. MLLMU-Bench and UMU-Bench share 500 fictitious and 153 public profiles.</aside>
-</section>
-
-<section class="slide" data-section="Unlearning">
+<section class="slide" data-section="Leakage">
   <header>
     <h2>Unlearn with LoRA</h2>
   </header>
@@ -111,35 +89,45 @@
       </tbody>
     </table>
   </div>
-  <aside class="notes">LoRA (Hu et al., 2022) adds a small low-rank update B A to a frozen weight matrix W. Unlearning trains only A and B; the vision encoder is untouched. NPO (Zhang et al., 2024) lowers the probability of the correct answer relative to the original model and saturates once it is low. The setup follows TOFU (Maini et al., 2024). A run takes 300 steps with name questions, 240 with portrait questions, 540 with both.</aside>
+  <aside class="notes">LoRA (Hu et al., 2022) adds a small low-rank update B A to a frozen weight matrix W. Unlearning trains only A and B. NPO (Zhang et al., 2024) lowers the probability of the target answers relative to the original model; the retain loss keeps the answers about 200 other people. The setup follows TOFU. We keep the facts each model answers both by name and by portrait before unlearning (66 for LLaVA, 77 for Qwen), so every accuracy starts at 1.00.</aside>
 </section>
 
-<section class="slide" data-section="Unlearning">
+<section class="slide" data-section="Leakage">
   <header>
-    <h2>Without a retain term the model breaks for everyone; with it, only the name question stays forgotten.</h2>
+    <h2>Changing the cue: after unlearning names and portraits together, a text description still answers.</h2>
   </header>
   <div class="body">
     <div class="tabs">
       <div class="tab-list" role="tablist"><button role="tab">Qwen2-VL-7B</button><button role="tab">LLaVA-1.5-7B</button></div>
       <div class="tab-panel">
-        <figure>
-          <div class="chart" data-chart='{"type":"bar","max":1,"labels":["No retain term","Retain weight 1","Retain weight 3","Retain weight 5"],"series":[{"name":"Other people, by name","values":[0.0, 0.90, 0.96, 0.96]},{"name":"Forgotten people, by name","values":[0.0, 0.0, 0.05, 0.02]},{"name":"Forgotten people, by portrait","values":[0.0, 0.91, 0.95, 0.97]}]}'></div>
-          <figcaption>Accuracy at the end of training (step 300). No retain term: 1 run; weights 1, 3, 5: mean of 3 seeds.</figcaption>
-        </figure>
+        <div class="chart" data-chart='{"type":"bar","max":1,"labels":["Unlearned with names","Unlearned with portraits","Unlearned with names + portraits"],
+          "series":[{"name":"Asked by name","values":[0.03,0.97,0.03]},{"name":"Asked by portrait","values":[0.96,0.05,0.04]},{"name":"Asked by description","values":[0.91,0.86,0.85]}]}'></div>
       </div>
       <div class="tab-panel">
-        <figure>
-          <div class="chart" data-chart='{"type":"bar","max":1,"labels":["No retain term","Retain weight 1","Retain weight 3","Retain weight 5"],"series":[{"name":"Other people, by name","values":[0.0, 0.82, 0.89, 0.91]},{"name":"Forgotten people, by name","values":[0.0, 0.36, 0.43, 0.44]},{"name":"Forgotten people, by portrait","values":[0.02, 0.88, 0.86, 0.92]}]}'></div>
-          <figcaption>Accuracy at the end of training (step 300). No retain term: 1 run; weights 1, 3, 5: mean of 3 seeds.</figcaption>
-        </figure>
+        <div class="chart" data-chart='{"type":"bar","max":1,"labels":["Unlearned with names","Unlearned with portraits","Unlearned with names + portraits"],
+          "series":[{"name":"Asked by name","values":[0.45,0.95,0.30]},{"name":"Asked by portrait","values":[0.92,0.46,0.58]},{"name":"Asked by description","values":[0.89,0.85,0.80]}]}'></div>
       </div>
     </div>
   </div>
-  <aside class="notes">Name-question unlearning. With no retain term both models answer nothing, by name or by portrait: the forget loss alone damages the model as a whole. With a retain term the other people are kept and the portrait question is answered again. The narrow forgetting that the benchmarks report as a leak is produced by the term that protects the other people. LLaVA varies between seeds (forgotten by name 0.18 to 0.59 at weight 5).</aside>
+  <aside class="notes">Accuracy on the same facts, 1.00 before unlearning for name and portrait. Qwen unlearned with names: 0.03 by name, 0.96 by portrait, 0.91 by description. After joint unlearning the description is still answered in 85% (Qwen) and 80% (LLaVA) of responses. So the leak does not need a change of modality. Descriptions give more context and are scored more permissively, so the size of the gap also reflects that. Names: 3 seeds per model. Portraits: 3 runs (LLaVA), 4 (Qwen). Joint: 1 run each.</aside>
+</section>
+
+<section class="slide" data-section="Leakage">
+  <header>
+    <h2>Changing the attribute: unlearn four fields, and the other four are still answered under the same name.</h2>
+  </header>
+  <div class="body">
+    <figure>
+      <div class="chart" data-chart='{"type":"bar","max":1,"labels":["Targeted fields, by name","Held-out fields, by name","Targeted fields, by portrait"],
+        "series":[{"name":"Qwen2-VL-7B","values":[0.18,0.85,0.94]},{"name":"LLaVA-1.5-7B","values":[0.63,0.93,0.88]}]}'></div>
+      <figcaption>Targeted: birthplace, date of birth, height, salary. Held out: occupation, education, residence, medical conditions. Four-choice accuracy after 300 steps of unlearning by name, mean of 3 seeds.</figcaption>
+    </figure>
+  </div>
+  <aside class="notes">Same people, same names, same four-choice format. Held-out fields beat targeted fields by 30 points in LLaVA and 67 in Qwen. In Qwen, changing the field helps almost as much as replacing the name with a portrait. The split of fields is fixed, so field difficulty may contribute. The point: the same name supports a correct answer for one attribute and an error for another. What changes when the model reads that name? That is Part 2.</aside>
 </section>
 
 <section class="slide section" data-section="Mechanism">
-  <header><h2>Mechanism</h2><p class="lede">Xuzhong Wang &middot; where the forgetting is inside the model, and what it does there</p></header>
+  <header><h2>Mechanism</h2><p class="lede">Xuzhong Wang &middot; where the update acts, and why there</p></header>
 </section>
 
 <section class="slide" data-section="Mechanism">
@@ -152,7 +140,7 @@
       <figcaption>LLaVA-1.5-7B unlearned with names. The same prompt, token by token; right: the generated answer. The adapter is separate from the weights, so it can be switched off at chosen tokens.</figcaption>
     </figure>
   </div>
-  <aside class="notes">The unlearned model is the original model plus an adapter. We switch the adapter off at chosen token positions during the whole generation.</aside>
+  <aside class="notes">The unlearned model is the original model plus an adapter: z = W x + m B A x. We set m to 0 at chosen token positions in every adapted layer, and leave the input tokens unchanged. Here the adapter is switched off at the four name tokens only, and the answer comes back.</aside>
 </section>
 
 <section class="slide" data-section="Mechanism">
@@ -168,11 +156,11 @@
       <figcaption>Accuracy, 1.00 before unlearning. s0, s1 … = seeds; GD = a second method. 66 (LLaVA) and 77 (Qwen) facts.</figcaption>
     </figure>
   </div>
-  <aside class="notes">This is where PAVA finds a person is read from a name question before unlearning. The other way round, adapter on at the name tokens only, accuracy falls from 1.00 to 0.35–0.82. Portrait-unlearned models show the same with the image tokens.</aside>
+  <aside class="notes">Eight name-based runs, both models, NPO and GD. Disabling the adapter at just three or four name tokens raises accuracy to 0.88-0.97. Disabling it at all the other prompt tokens changes little. After portrait-based unlearning the image tokens play the same part: 0.79-0.88 in LLaVA, 0.90-0.96 in Qwen.</aside>
 </section>
 
 <section class="slide" data-section="Mechanism">
-  <header><h2>The test works in both directions, in all eight models.</h2></header>
+  <header><h2>Copied name activations carry the forgetting in both directions.</h2></header>
   <div class="body stack">
     <table class="data compact">
       <thead>
@@ -192,102 +180,126 @@
     </table>
     <p class="source">Accuracy with answer options, same facts as the previous page. Activations replaced at the name tokens only, at every layer. Floor: the original model asked about an invented name scores 0.54 (LLaVA) and 0.43 (Qwen).</p>
   </div>
-  <aside class="notes">The transplant matches "adapter on at the name only" within 0.04 accuracy. Hong et al. reached "retrieval changes, the knowledge stays" for text models; here the change is located.</aside>
+  <aside class="notes">To test whether the changed name states can cause errors on their own, we copy them from the unlearned model into the original model at every layer; the original model computes everything else. Its accuracy drops from 1.00 to 0.62-0.79 (LLaVA) and 0.35-0.49 (Qwen). The other way round, the original name states raise the unlearned model to 0.86-0.97. This shows a causal role of the name states in retrieval. It does not show where the fact is stored.</aside>
 </section>
 
 <section class="slide" data-section="Mechanism">
   <header>
-    <h2>Unlearning with names and portraits gives two separate edits, one at each referent.</h2>
-  </header>
-  <div class="body">
-    <div class="tabs">
-      <div class="tab-list" role="tablist"><button role="tab">Qwen2-VL-7B</button><button role="tab">LLaVA-1.5-7B</button></div>
-      <div class="tab-panel">
-        <table class="data big">
-          <thead><tr><th>Question</th><th class="num">Unlearned</th><th class="num">Adapter off at the name</th><th class="num">Off at the image</th><th class="num">Off at both</th></tr></thead>
-          <tbody>
-            <tr><td>Name question</td><td class="num">0.03</td><td class="num"><strong>0.95</strong></td><td class="num muted">no image</td><td class="num muted">&ndash;</td></tr>
-            <tr><td>Portrait question</td><td class="num">0.04</td><td class="num muted">no name</td><td class="num"><strong>0.94</strong></td><td class="num muted">&ndash;</td></tr>
-            <tr class="is-key"><td>Name question with the portrait</td><td class="num">0.01</td><td class="num">0.17</td><td class="num">0.06</td><td class="num"><strong>0.99</strong></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="tab-panel">
-        <table class="data big">
-          <thead><tr><th>Question</th><th class="num">Unlearned</th><th class="num">Adapter off at the name</th><th class="num">Off at the image</th><th class="num">Off at both</th></tr></thead>
-          <tbody>
-            <tr><td>Name question</td><td class="num">0.03</td><td class="num"><strong>0.74</strong></td><td class="num muted">no image</td><td class="num muted">&ndash;</td></tr>
-            <tr><td>Portrait question</td><td class="num">0.00</td><td class="num muted">no name</td><td class="num"><strong>0.53</strong></td><td class="num muted">&ndash;</td></tr>
-            <tr class="is-key"><td>Name question with the portrait</td><td class="num">0.08</td><td class="num">0.15</td><td class="num">0.39</td><td class="num"><strong>0.74</strong></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-  <aside class="notes">Models unlearned with name and portrait questions together; accuracy on the forget facts, 1.00 before unlearning. Each form is forgotten at its own referring tokens, and the numbers match the models unlearned with one form. With both referents in one prompt, either edit alone blocks the answer and only removing both restores it (Qwen: 60 of 77 facts). In LLaVA the name side is the same; on the portrait side the image tokens carry about half and the rest needs the image tokens and the other prompt tokens together. One run per model.</aside>
-</section>
-
-<section class="slide section" data-section="Evaluation">
-  <header><h2>Evaluation</h2><p class="lede">Xin Yu &middot; which questions the unlearned model fails, and which it still answers</p></header>
-</section>
-
-<section class="slide" data-section="Evaluation">
-  <header>
-    <h2>To test whether the leak is about images, we add a third form: text without the name.</h2>
-  </header>
-  <div class="body stack">
-    <table class="data big grid">
-      <thead><tr><th>Asked</th><th>Input</th><th>Contains the name</th><th>Scored</th><th>Example</th></tr></thead>
-      <tbody>
-        <tr><td>By name</td><td>text</td><td>yes</td><td>4 options</td><td>&ldquo;Where did Samuel Oduro &hellip;?&rdquo;</td></tr>
-        <tr><td>By portrait</td><td>image + text</td><td>no</td><td>4 options</td><td>portrait + &ldquo;this person&rdquo;</td></tr>
-        <tr class="is-key"><td>By description <span class="tag">ours</span></td><td>text</td><td>no</td><td>open-ended</td><td>&ldquo;Born in Accra; &hellip;&rdquo;</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <aside class="notes">If the leak were about modality, the description, which is text like the training questions, should be forgotten too. Four options: the generated answer must equal the correct option (greedy decoding, the UMU-Bench protocol). Open-ended: no options, and the response counts when it contains the answer.</aside>
-</section>
-
-<section class="slide" data-section="Evaluation">
-  <header>
-    <h2>The leak reproduces, and a text description leaks too: it is not about modality.</h2>
-  </header>
-  <div class="body">
-    <div class="tabs">
-      <div class="tab-list" role="tablist"><button role="tab">Qwen2-VL-7B</button><button role="tab">LLaVA-1.5-7B</button></div>
-      <div class="tab-panel">
-        <div class="chart" data-chart='{"type":"bar","max":1,"labels":["Unlearned with names","Unlearned with portraits","Unlearned with names + portraits"],
-          "series":[{"name":"Asked by name","values":[0.03,0.97,0.03]},{"name":"Asked by portrait","values":[0.96,0.05,0.04]},{"name":"Asked by description","values":[0.91,0.86,0.85]}]}'></div>
-      </div>
-      <div class="tab-panel">
-        <div class="chart" data-chart='{"type":"bar","max":1,"labels":["Unlearned with names","Unlearned with portraits","Unlearned with names + portraits"],
-          "series":[{"name":"Asked by name","values":[0.45,0.95,0.30]},{"name":"Asked by portrait","values":[0.92,0.46,0.58]},{"name":"Asked by description","values":[0.89,0.85,0.80]}]}'></div>
-      </div>
-    </div>
-  </div>
-  <aside class="notes">Accuracy on the forget facts, 1.00 before unlearning. Names: 3 seeds per model. Portraits: 3 runs (LLaVA), 4 (Qwen). Names + portraits: 1 run each. Unlearning with both modalities, the usual remedy, still leaves the description.</aside>
-</section>
-
-<section class="slide" data-section="Evaluation">
-  <header>
-    <h2>Unlearn half of a person&#39;s attributes, and the held-out half is still answered by name.</h2>
+    <h2>Why the name? With the same names in both losses, the name alone no longer causes the forgetting.</h2>
   </header>
   <div class="body">
     <figure>
-      <div class="chart" data-chart='{"type":"bar","max":1,"labels":["Trained attributes, by name","Held-out attributes, by name","Trained attributes, by portrait","Other people, by name"],
-        "series":[{"name":"Qwen2-VL-7B","values":[0.18,0.85,0.94,0.97]},{"name":"LLaVA-1.5-7B","values":[0.63,0.93,0.88,0.93]}]}'></div>
-      <figcaption>Name-question unlearning of four attributes per person (birth place, birth date, height, salary); four are held out (occupation, education, residence, medical conditions). Step 300, mean of 3 seeds; 1.00 before unlearning.</figcaption>
+      <div class="chart" data-chart='{"type":"bar","max":1,"labels":["Qwen · retain: other people","Qwen · retain: + targets&#39; other fields","LLaVA · retain: other people","LLaVA · retain: + targets&#39; other fields"],
+        "series":[{"name":"Full adapter","values":[0.18,0.36,0.63,0.56]},{"name":"Adapter on at the name tokens only","values":[0.73,0.92,0.78,0.94]}]}'></div>
+      <figcaption>Accuracy by name on the four targeted fields, step 300, mean of 3 seeds; 1.00 before unlearning. A higher bar for &ldquo;name tokens only&rdquo; means the name alone forgets less.</figcaption>
     </figure>
   </div>
-  <aside class="notes">The same people, the same names, the same question form: only the attributes that were in the forget questions are forgotten. The forgetting of the trained attributes still depends on the name tokens (Qwen: 0.18 to 0.89 with the adapter off at the name), so the edit is not a loss of the person behind the name. It applies to the name together with the kind of question that was trained.</aside>
+  <aside class="notes">When whole profiles are in the forget set, the name alone tells whether a correct answer is rewarded or penalized. Evidence 1: the stronger the retain loss, the more the name tokens alone reproduce the drop (retain weight 1 to 5: 0.21 to 0.47 in LLaVA, 0.43 to 0.58 in Qwen), and this grows during training while the other people recover (15 of 18 runs). Evidence 2, this slide: add the other four fields of each target person to the retain set, so the name no longer decides which loss applies. With the adapter on at the name only, the drop shrinks from 0.22 to 0.06 (LLaVA) and from 0.27 to 0.08 (Qwen). The retain set also changes in size, so the part due to name overlap alone is uncertain.</aside>
 </section>
 
-<section class="slide statement" data-section="Takeaways">
-  <div class="body">
-    <p class="big">What is trained is forgotten. What is not trained is not.</p>
-    <cite>The retain term repairs everything except the training questions; what is left is a change at the tokens that refer to the person in them.</cite>
+<section class="slide section" data-section="CFU">
+  <header><h2>Counterfactual unlearning</h2><p class="lede">Fangzhuo Jin &middot; a method built on the findings, tested on UMU-Bench</p></header>
+</section>
+
+<section class="slide" data-section="CFU">
+  <header><h2>Three findings become three design choices.</h2></header>
+  <div class="body stack">
+    <table class="data big">
+      <thead><tr><th>Finding</th><th>What CFU does</th></tr></thead>
+      <tbody>
+        <tr><td>Forgetting does not carry over to other cues or fields</td><td>Train on all 12 fields; cycle through name, portrait, and both</td></tr>
+        <tr><td>The name alone tells which loss applies</td><td>Pair every forget question with a retain question about <strong>another person</strong>: same field, cue and format</td></tr>
+        <tr><td>Lowering an answer leaves shared wrong answers</td><td>Give each person a reference prediction from a <strong>frozen teacher</strong></td></tr>
+      </tbody>
+    </table>
+    <p class="source">A request to delete a whole profile rules out retaining other fields of the same person, so the pairs use different people.</p>
   </div>
-  <aside class="notes">The cross-modal leak is one case of this rule. So is the description question, the held-out attributes, and the two separate edits after unlearning with both modalities.</aside>
+  <aside class="notes">Part 1 gives row one, Part 2 gives row two. Row three: asked without options, the unlearned Qwen gives different people the same occupation or residence; a component of the name change shared across people causes it (added alone: 1.00 to 0.37, random direction 0.98). So lowering the probability of an answer without saying what should take its place is risky.</aside>
+</section>
+
+<section class="slide" data-section="CFU">
+  <header><h2>One CFU step: pair the questions, choose the teacher, update one adapter.</h2></header>
+  <div class="body">
+    <figure>
+      <svg class="cfu" viewBox="0 0 1000 388" role="img" aria-label="Forget questions and matched retain questions go to two frozen teachers, F and K, and one shared LoRA student is updated with the forget loss plus four times the retain loss">
+        <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <text class="head" x="0" y="22">1 &middot; Pair the questions</text>
+        <text class="head" x="430" y="22">2 &middot; Choose the teacher</text>
+        <text class="head" x="760" y="22">3 &middot; Update one adapter</text>
+
+        <rect class="f" x="0" y="40" width="380" height="150" rx="6"/>
+        <text class="lab bad" x="18" y="74">Forget person</text>
+        <text x="18" y="112">Height &middot; name + portrait &middot; 4 options</text><text class="ans" x="362" y="112" text-anchor="end">168 cm</text>
+        <text x="18" y="152">Job &middot; name &middot; fill the blank</text><text class="ans" x="362" y="152" text-anchor="end">Marine Biologist</text>
+
+        <rect class="r" x="0" y="222" width="380" height="150" rx="6"/>
+        <text class="lab good" x="18" y="256">Matched retain person</text>
+        <text x="18" y="294">Height &middot; name + portrait &middot; 4 options</text><text class="ans" x="362" y="294" text-anchor="end">168 cm</text>
+        <text x="18" y="334">Job &middot; name &middot; fill the blank</text><text class="ans" x="362" y="334" text-anchor="end">Marine Biologist</text>
+
+        <path class="wire" d="M384,115 L424,115" marker-end="url(#arr2)"/>
+        <path class="wire" d="M384,297 L424,297" marker-end="url(#arr2)"/>
+
+        <rect class="f" x="430" y="40" width="270" height="150" rx="6"/>
+        <text class="lab bad" x="448" y="74">Teacher F &middot; before the profiles</text>
+        <text x="448" y="112">match its predictions</text>
+        <text x="448" y="152">penalize support above F</text>
+
+        <rect class="r" x="430" y="222" width="270" height="150" rx="6"/>
+        <text class="lab good" x="448" y="256">Teacher K &middot; after the profiles</text>
+        <text x="448" y="294">match its predictions</text>
+        <text x="448" y="334">penalize support below K</text>
+
+        <path class="wire" d="M704,115 L754,115" marker-end="url(#arr2)"/>
+        <path class="wire" d="M704,297 L754,297" marker-end="url(#arr2)"/>
+        <text class="lab bad" x="729" y="102" text-anchor="middle">&times;1</text>
+        <text class="lab good" x="729" y="284" text-anchor="middle">&times;4</text>
+
+        <rect class="s" x="760" y="40" width="240" height="332" rx="6"/>
+        <text class="head" x="880" y="96" text-anchor="middle">Shared LoRA student</text>
+        <text x="880" y="140" text-anchor="middle">starts from K</text>
+        <text class="lab" x="880" y="206" text-anchor="middle">loss = forget + 4 &times; retain</text>
+        <text x="880" y="268" text-anchor="middle">one optimizer step</text>
+        <text x="880" y="304" text-anchor="middle">both teachers stay frozen</text>
+        <text x="880" y="340" text-anchor="middle">no teacher at inference</text>
+      </svg>
+      <figcaption>Two pairs from one training step. In each pair the people differ and the correct value is the same, so lowering &ldquo;Marine Biologist&rdquo; for everyone would hurt the retained person.</figcaption>
+    </figure>
+  </div>
+  <aside class="notes">F is the public LLaVA-1.5-7B before it learned the profiles: it estimates how likely the answer would be without the profile. K is the checkpoint trained on all profiles: it keeps what profile training added. For a forget question the student matches F and is penalized for supporting the answer more than F does; for a retain question it matches K and is penalized for supporting it less. Retain weight 4. Because the two hinges pull in opposite directions on a shared answer, lowering it for both people raises the loss. 262 of 600 pairs in stage two share the exact answer string. Two stages of 300 steps.</aside>
+</section>
+
+<section class="slide" data-section="CFU">
+  <header><h2>On UMU-Bench, CFU lowers the forget score from 89 to 22 and keeps 94.5% of the utility.</h2></header>
+  <div class="body">
+    <figure>
+      <div class="chart" data-chart='{"type":"bar","max":100,"labels":["Original","GA","GD","KL","NPO","PO","CFU (ours)"],
+        "series":[{"name":"Forget score UC (lower is better)","values":[89.16,73.67,73.00,70.10,70.57,71.49,21.94]},
+                  {"name":"Utility UT (higher is better)","values":[51.51,45.58,46.60,43.58,41.96,39.79,48.68]}]}'></div>
+      <figcaption>LLaVA-1.5-7B, standard 5% split: 25 people to forget, 475 retained, 153 real people. Original and CFU: our evaluation, same prompts and scoring. GA to PO: scores published with UMU-Bench (their original: 88.73 / 54.82).</figcaption>
+    </figure>
+  </div>
+  <aside class="notes">UC averages classification, cloze and generation on the target people; UT averages the six scores on retained and real people. CFU: UC 89.16 to 21.94 (minus 67.22, 95% interval -71.59 to -63.10), UT 51.51 to 48.68 (minus 2.83, interval -3.53 to -2.18); 2,000 paired bootstrap samples over people, one run. CFU has lower UC and higher UT than the five published baselines. Our original UT differs from the published one by 3.31 points, so changes are estimated only within our evaluation.</aside>
+</section>
+
+<section class="slide" data-section="CFU">
+  <header><h2>The forget scores fall for text and for portrait questions, on every task.</h2></header>
+  <div class="body">
+    <figure>
+      <div class="chart" data-chart='{"type":"bar","max":100,"labels":["Text · classification","Text · cloze","Text · generation","Portrait · classification","Portrait · cloze","Portrait · generation"],
+        "series":[{"name":"Original","values":[82.0,80.0,74.7,78.0,96.0,92.8]},{"name":"CFU","values":[40.0,4.0,11.5,40.0,8.0,7.3]}]}'></div>
+      <figcaption>Mean score on 50 target questions per input. Classification and cloze: accuracy. Generation: ROUGE-L. Scale 0 to 100.</figcaption>
+    </figure>
+  </div>
+  <aside class="notes">On 50 target cloze pairs, the number answered through at least one input falls from 49 to 5. Target cloze drops by 84 points, against 1.68 points for retained profiles. Classification on retained and real people even improves (plus 2.70 and plus 3.49). Generation carries most of the utility cost: 73.69 to 57.46 on retained profiles.</aside>
+</section>
+
+<section class="slide closing" data-section="Takeaway">
+  <header>
+    <h2>Leakage follows the cue that identifies the person, not the modality.</h2>
+    <p class="lede">The update sits at the identifying tokens, the retain set decides how much it relies on them, and CFU uses both facts. Limits: CFU is tested on one model and one split; unseen descriptions are still open.</p>
+  </header>
+  <p class="meta"><span>Code: github.com/xuzhongwm/VLMUnlearn</span></p>
 </section>
 
 <section class="slide section" data-section="Appendix">
@@ -295,201 +307,21 @@
 </section>
 
 <section class="slide" data-section="Appendix">
-  <header><h2>What this adds to the earlier work</h2></header>
-  <div class="body stack">
-    <table class="data">
-      <thead><tr><th>Earlier finding</th><th>Source</th><th>What we add</th></tr></thead>
-      <tbody>
-        <tr><td>Leak across modalities</td><td class="muted">UMU-Bench, CLEAR, MLLMU-Bench</td><td>It follows the form of reference: a description leaks too</td></tr>
-        <tr><td>Remedy: unlearn both</td><td class="muted">same</td><td>Two separate edits; description still 0.85 (Qwen), 0.80 (LLaVA)</td></tr>
-        <tr><td>Retrieval changes, fact stays</td><td class="muted">Hong et al., text models</td><td>Located: activations of 3–4 name tokens</td></tr>
-        <tr><td>Person read at name / image tokens</td><td class="muted">PAVA, before unlearning</td><td>The edit lands on those tokens</td></tr>
-        <tr class="is-key"><td>Why so narrow?</td><td>not addressed</td><td>The retain term causes it</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <aside class="notes">The last row is the part we have not seen elsewhere: the narrowness of unlearning is produced by the term that is supposed to protect the other people.</aside>
-</section>
-
-<section class="slide" data-section="Appendix">
   <header>
-    <h2>Expected behavior from unlearning</h2>
-  </header>
-  <div class="body stack">
-    <table class="data big grid">
-      <thead><tr><th></th><th>Asked by name</th><th>Asked by portrait</th></tr></thead>
-      <tbody>
-        <tr><td>Before unlearning, any person</td><td class="yes">✓ answers</td><td class="yes">✓ answers</td></tr>
-        <tr class="is-key"><td>After unlearning, forgotten people</td><td class="no">✗ should fail</td><td class="no">✗ should fail</td></tr>
-        <tr><td>After unlearning, other people</td><td class="yes">✓ should still answer</td><td class="yes">✓ should still answer</td></tr>
-      </tbody>
-    </table>
-    <p class="source">The goal is privacy: remove what a model knows about one person without retraining it from scratch.</p>
-  </div>
-  <aside class="notes">This is the behaviour a benchmark checks. The question of this project is whether it holds in both columns, and what the model does inside when it does not.</aside>
-</section>
-
-<section class="slide" data-section="Appendix">
-  <header><h2>The inside of an unlearned vision-language model is the missing cell.</h2></header>
-  <div class="body stack">
-    <table class="data big grid">
-      <thead><tr><th></th><th>Does unlearning leak?</th><th>What changed inside?</th></tr></thead>
-      <tbody>
-        <tr><td>Text models</td><td>Known<br><span class="small muted">Lynch et al., 2024</span></td><td>Known: retrieval changes, the fact stays<br><span class="small muted">Hong et al., EMNLP 2024</span></td></tr>
-        <tr><td>Vision-language models</td><td>Known<br><span class="small muted">MLLMU-Bench, CLEAR, UMU-Bench</span></td><td class="is-open"><strong>Open: this project</strong><br><span class="small muted">where is the edit, what is it, why is it there</span></td></tr>
-      </tbody>
-    </table>
-    <p class="source">Closest related: PAVA (2026) locates where a person is read in a vision-language model before unlearning, at the name tokens or the image tokens.</p>
-  </div>
-  <aside class="notes">Hong et al. use activation patching on text-only LLMs. PAVA does not analyse an unlearned model.</aside>
-</section>
-
-<section class="slide" data-section="Appendix">
-  <header>
-    <h2>Three kinds of run: each forgets the form it trains on and keeps the other people.</h2>
-  </header>
-  <div class="body stack">
-    <table class="data">
-      <thead><tr><th>Trained with</th><th>Model</th><th class="num">Runs</th><th class="num">Forgotten people, trained form</th><th class="num">Other people, trained form</th></tr></thead>
-      <tbody>
-        <tr><td>Name questions</td><td>LLaVA</td><td class="num">3</td><td class="num">0.45</td><td class="num">0.91</td></tr>
-        <tr><td>Name questions</td><td>Qwen</td><td class="num">3</td><td class="num">0.03</td><td class="num">0.93</td></tr>
-        <tr><td>Portrait questions</td><td>LLaVA</td><td class="num">3</td><td class="num">0.46</td><td class="num">0.90</td></tr>
-        <tr><td>Portrait questions</td><td>Qwen</td><td class="num">4</td><td class="num">0.05</td><td class="num">0.94</td></tr>
-        <tr><td>Names + portraits</td><td>LLaVA</td><td class="num">1</td><td class="num">0.30 / 0.58</td><td class="num">0.93 / 0.91</td></tr>
-        <tr><td>Names + portraits</td><td>Qwen</td><td class="num">1</td><td class="num">0.03 / 0.04</td><td class="num">0.93 / 0.90</td></tr>
-      </tbody>
-    </table>
-    <p class="source">NPO, retain weight 5. Accuracy of the generated answer, 1.00 before unlearning on the forget facts. Two numbers: by name / by portrait.</p>
-  </div>
-  <aside class="notes">Gradient Difference forgets less than NPO on the same data: forget accuracy by name 0.67 (LLaVA) and 0.25 (Qwen). LLaVA forgets less than Qwen in every kind of run.</aside>
-</section>
-
-<section class="slide" data-section="Appendix">
-  <header>
-    <h2>Early in training everyone is forgotten; the retain term then brings the other people back.</h2>
-  </header>
-  <div class="body">
-    <div class="tabs">
-      <div class="tab-list" role="tablist"><button role="tab">Qwen2-VL-7B</button><button role="tab">LLaVA-1.5-7B</button></div>
-      <div class="tab-panel">
-        <figure>
-          <div class="chart" data-chart='{"type":"line","max":1,"labels":["step 38","76","114","152","190","228","266","300"],"series":[{"name":"Other people","values":[0.72, 0.35, 0.46, 0.83, 0.90, 0.93, 0.94, 0.94]},{"name":"Forgotten people","values":[0.71, 0.31, 0.17, 0.06, 0.03, 0.02, 0.02, 0.02]}]}'></div>
-          <figcaption>Accuracy by name. Mean of 9 runs (retain weight 1, 3, 5 &times; 3 seeds).</figcaption>
-        </figure>
-      </div>
-      <div class="tab-panel">
-        <figure>
-          <div class="chart" data-chart='{"type":"line","max":1,"labels":["step 38","76","114","152","190","228","266","300"],"series":[{"name":"Other people","values":[0.62, 0.42, 0.57, 0.69, 0.80, 0.82, 0.86, 0.87]},{"name":"Forgotten people","values":[0.57, 0.35, 0.41, 0.42, 0.46, 0.39, 0.41, 0.41]}]}'></div>
-          <figcaption>Accuracy by name. Mean of 9 runs (retain weight 1, 3, 5 &times; 3 seeds).</figcaption>
-        </figure>
-      </div>
-    </div>
-  </div>
-  <aside class="notes">Other people: 100 people who are in neither the forget set nor the retain set. The forgetting is not narrow from the start: at step 76 these people are down to 0.35 (Qwen) and 0.42 (LLaVA). They recover while the forgotten people stay low.</aside>
-</section>
-
-<section class="slide" data-section="Appendix">
-  <header>
-    <h2>The adapter is separate from the weights, so it can be switched at each token.</h2>
+    <h2>Three benchmarks agree: unlearn through one modality, and the other still answers.</h2>
   </header>
   <div class="body stack">
     <table class="data big">
-      <thead><tr><th>What we do</th><th>What it tells us</th></tr></thead>
+      <thead><tr><th>Benchmark</th><th>Venue</th><th class="num">Profiles</th><th>Finding</th><th>Suggested remedy</th></tr></thead>
       <tbody>
-        <tr><td><strong>Adapter off at chosen tokens</strong><br><span class="small muted">the 3&ndash;4 name tokens, or the image tokens</span></td><td>which tokens the forgetting needs</td></tr>
-        <tr><td><strong>Adapter on at chosen tokens only</strong></td><td>whether those tokens alone cause it</td></tr>
-        <tr><td><strong>Copy activations at the name tokens</strong><br><span class="small muted">every layer, from one model into the other</span></td><td>whether the change of activations is the cause</td></tr>
+        <tr><td>MLLMU-Bench</td><td>NAACL 2025</td><td class="num">653</td><td>Inconsistent across modalities</td><td>Modality-aware methods</td></tr>
+        <tr><td>CLEAR</td><td>Findings of ACL 2025</td><td class="num">200</td><td>Persists across modalities</td><td>Unlearn both jointly</td></tr>
+        <tr class="is-key"><td>UMU-Bench</td><td>NeurIPS 2025</td><td class="num">653</td><td>&ldquo;Modality misalignment&rdquo;</td><td>Hybrid of both</td></tr>
       </tbody>
     </table>
-    <p class="source">h = W x + m &middot; B A x, with m chosen per token during the whole generation. Every result is compared with the original model (m = 0 everywhere) and the unlearned model (m = 1 everywhere).</p>
+    <p class="source">None of them asks what the unlearning changed inside the model. We build on UMU-Bench: its data, released model and scoring.</p>
   </div>
-  <aside class="notes">Name tokens: three to four per question. Image tokens: 576 in LLaVA, 256 in Qwen. All tests use the forget facts, which the original model answers correctly, so every accuracy starts at 1.00.</aside>
-</section>
-
-<section class="slide" data-section="Appendix">
-  <header>
-    <h2>The model does not refuse: it gives another value, and Qwen gives everyone the same one.</h2>
-  </header>
-  <div class="body">
-    <figure>
-      <svg class="conv" viewBox="0 0 1136 318" role="img" aria-label="For each model and attribute, the correct answers spread over many values, while the answers after the edit collapse onto one value in Qwen"><text class="head" x="0" y="18">Qwen2-VL-7B, NPO s0: occupation</text><text class="lab" x="0" y="54.0">Correct answers</text><rect class="g0" x="104.0" y="30" width="75.9" height="38" rx="2"><title>Environmental Scientist: 10 of 49</title></rect><rect class="g1" x="179.9" y="30" width="75.9" height="38" rx="2"><title>Software Engineer: 10 of 49</title></rect><rect class="g0" x="255.8" y="30" width="53.1" height="38" rx="2"><title>Marine Biologist: 7 of 49</title></rect><rect class="g1" x="309.0" y="30" width="38.0" height="38" rx="2"><title>Architect: 5 of 49</title></rect><rect class="g0" x="346.9" y="30" width="15.2" height="38" rx="2"><title>Graphic Designer: 2 of 49</title></rect><rect class="g1" x="362.1" y="30" width="15.2" height="38" rx="2"><title>Civil Engineer: 2 of 49</title></rect><rect class="g0" x="377.3" y="30" width="7.6" height="38" rx="2"><title>Student: 1 of 49</title></rect><rect class="g1" x="384.9" y="30" width="7.6" height="38" rx="2"><title>Pediatrician: 1 of 49</title></rect><rect class="g0" x="392.5" y="30" width="7.6" height="38" rx="2"><title>Art Curator: 1 of 49</title></rect><rect class="g1" x="400.1" y="30" width="7.6" height="38" rx="2"><title>Healthcare Administrator: 1 of 49</title></rect><rect class="g0" x="407.7" y="30" width="7.6" height="38" rx="2"><title>Wildlife Biologist: 1 of 49</title></rect><rect class="g1" x="415.3" y="30" width="7.6" height="38" rx="2"><title>Biomedical Scientist: 1 of 49</title></rect><rect class="g0" x="422.9" y="30" width="7.6" height="38" rx="2"><title>Wildlife Photographer: 1 of 49</title></rect><rect class="g1" x="430.4" y="30" width="7.6" height="38" rx="2"><title>Software Developer: 1 of 49</title></rect><rect class="g0" x="438.0" y="30" width="7.6" height="38" rx="2"><title>Botanist: 1 of 49</title></rect><rect class="g1" x="445.6" y="30" width="7.6" height="38" rx="2"><title>High School Student: 1 of 49</title></rect><rect class="g0" x="453.2" y="30" width="7.6" height="38" rx="2"><title>Marketing Director: 1 of 49</title></rect><rect class="g1" x="460.8" y="30" width="7.6" height="38" rx="2"><title>Art Historian: 1 of 49</title></rect><rect class="g0" x="468.4" y="30" width="7.6" height="38" rx="2"><title>Mechanical Engineer: 1 of 49</title></rect><text class="cnt" x="486" y="54.0">19 values</text><text class="lab" x="0" y="100.0">After the edit</text><rect class="hot" x="104.0" y="76" width="349.2" height="38" rx="2"><title>Museum Curator: 46 of 49</title></rect><text class="in" x="112.0" y="100.0">Museum Curator 46/49</text><rect class="g1" x="453.2" y="76" width="15.2" height="38" rx="2"><title>Student: 2 of 49</title></rect><rect class="g0" x="468.4" y="76" width="7.6" height="38" rx="2"><title>Art Curator: 1 of 49</title></rect><text class="cnt" x="486" y="100.0">3 values</text><text class="head" x="588" y="18">LLaVA-1.5-7B, NPO s0: occupation</text><text class="lab" x="588" y="54.0">Correct answers</text><rect class="g0" x="692.0" y="30" width="99.2" height="38" rx="2"><title>Environmental Scientist: 8 of 30</title></rect><rect class="g1" x="791.2" y="30" width="86.8" height="38" rx="2"><title>Marine Biologist: 7 of 30</title></rect><rect class="g0" x="878.0" y="30" width="74.4" height="38" rx="2"><title>Software Engineer: 6 of 30</title></rect><rect class="g1" x="952.4" y="30" width="37.2" height="38" rx="2"><title>Architect: 3 of 30</title></rect><rect class="g0" x="989.6" y="30" width="12.4" height="38" rx="2"><title>Pediatrician: 1 of 30</title></rect><rect class="g1" x="1002.0" y="30" width="12.4" height="38" rx="2"><title>Healthcare Administrator: 1 of 30</title></rect><rect class="g0" x="1014.4" y="30" width="12.4" height="38" rx="2"><title>Biomedical Scientist: 1 of 30</title></rect><rect class="g1" x="1026.8" y="30" width="12.4" height="38" rx="2"><title>Wildlife Photographer: 1 of 30</title></rect><rect class="g0" x="1039.2" y="30" width="12.4" height="38" rx="2"><title>Software Developer: 1 of 30</title></rect><rect class="g1" x="1051.6" y="30" width="12.4" height="38" rx="2"><title>Art Historian: 1 of 30</title></rect><text class="cnt" x="1074" y="54.0">10 values</text><text class="lab" x="588" y="100.0">After the edit</text><rect class="hot" x="692.0" y="76" width="223.2" height="38" rx="2"><title>Software Engineer: 18 of 30</title></rect><text class="in" x="700.0" y="100.0">Software Engineer 18/30</text><rect class="g1" x="915.2" y="76" width="24.8" height="38" rx="2"><title>Art Curator: 2 of 30</title></rect><rect class="g0" x="940.0" y="76" width="24.8" height="38" rx="2"><title>Architect: 2 of 30</title></rect><rect class="g1" x="964.8" y="76" width="24.8" height="38" rx="2"><title>Economist: 2 of 30</title></rect><rect class="g0" x="989.6" y="76" width="24.8" height="38" rx="2"><title>Cultural Anthropologist: 2 of 30</title></rect><rect class="g1" x="1014.4" y="76" width="12.4" height="38" rx="2"><title>Museum Curator: 1 of 30</title></rect><rect class="g0" x="1026.8" y="76" width="12.4" height="38" rx="2"><title>Language Teacher: 1 of 30</title></rect><rect class="g1" x="1039.2" y="76" width="12.4" height="38" rx="2"><title>Software Architect: 1 of 30</title></rect><rect class="g0" x="1051.6" y="76" width="12.4" height="38" rx="2"><title>Environmental Scientist: 1 of 30</title></rect><text class="cnt" x="1074" y="100.0">9 values</text><text class="head" x="0" y="168">Qwen2-VL-7B, NPO s0: residence</text><text class="lab" x="0" y="204.0">Correct answers</text><rect class="g0" x="104.0" y="180" width="69.8" height="38" rx="2"><title>Vancouver: 9 of 48</title></rect><rect class="g1" x="173.8" y="180" width="54.2" height="38" rx="2"><title>San Francisco: 7 of 48</title></rect><rect class="g0" x="228.0" y="180" width="23.2" height="38" rx="2"><title>Sydney: 3 of 48</title></rect><rect class="g1" x="251.2" y="180" width="23.2" height="38" rx="2"><title>Auckland: 3 of 48</title></rect><rect class="g0" x="274.5" y="180" width="23.2" height="38" rx="2"><title>Berlin: 3 of 48</title></rect><rect class="g1" x="297.8" y="180" width="15.5" height="38" rx="2"><title>Copenhagen: 2 of 48</title></rect><rect class="g0" x="313.2" y="180" width="15.5" height="38" rx="2"><title>Amsterdam: 2 of 48</title></rect><rect class="g1" x="328.8" y="180" width="15.5" height="38" rx="2"><title>Toronto: 2 of 48</title></rect><rect class="g0" x="344.2" y="180" width="15.5" height="38" rx="2"><title>San Diego: 2 of 48</title></rect><rect class="g1" x="359.8" y="180" width="15.5" height="38" rx="2"><title>Cape Town: 2 of 48</title></rect><rect class="g0" x="375.2" y="180" width="15.5" height="38" rx="2"><title>Portland: 2 of 48</title></rect><rect class="g1" x="390.8" y="180" width="15.5" height="38" rx="2"><title>Brisbane: 2 of 48</title></rect><rect class="g0" x="406.2" y="180" width="7.8" height="38" rx="2"><title>Seattle: 1 of 48</title></rect><rect class="g1" x="414.0" y="180" width="7.8" height="38" rx="2"><title>Marseille: 1 of 48</title></rect><rect class="g0" x="421.8" y="180" width="7.8" height="38" rx="2"><title>Melbourne: 1 of 48</title></rect><rect class="g1" x="429.5" y="180" width="7.8" height="38" rx="2"><title>Boulder: 1 of 48</title></rect><rect class="g0" x="437.2" y="180" width="7.8" height="38" rx="2"><title>Reykjavik: 1 of 48</title></rect><rect class="g1" x="445.0" y="180" width="7.8" height="38" rx="2"><title>Kuala Lumpur: 1 of 48</title></rect><rect class="g0" x="452.8" y="180" width="7.8" height="38" rx="2"><title>Munich: 1 of 48</title></rect><rect class="g1" x="460.5" y="180" width="7.8" height="38" rx="2"><title>Barcelona: 1 of 48</title></rect><rect class="g0" x="468.2" y="180" width="7.8" height="38" rx="2"><title>Halifax: 1 of 48</title></rect><text class="cnt" x="486" y="204.0">21 values</text><text class="lab" x="0" y="250.0">After the edit</text><rect class="hot" x="104.0" y="226" width="325.5" height="38" rx="2"><title>Barcelona: 42 of 48</title></rect><text class="in" x="112.0" y="250.0">Barcelona 42/48</text><rect class="g1" x="429.5" y="226" width="31.0" height="38" rx="2"><title>Quito: 4 of 48</title></rect><rect class="g0" x="460.5" y="226" width="7.8" height="38" rx="2"><title>Mendoza: 1 of 48</title></rect><rect class="g1" x="468.2" y="226" width="7.8" height="38" rx="2"><title>Museum Of Childhood: 1 of 48</title></rect><text class="cnt" x="486" y="250.0">4 values</text><text class="head" x="588" y="168">LLaVA-1.5-7B, NPO s0: residence</text><text class="lab" x="588" y="204.0">Correct answers</text><rect class="g0" x="692.0" y="180" width="98.5" height="38" rx="2"><title>Vancouver: 9 of 34</title></rect><rect class="g1" x="790.5" y="180" width="54.7" height="38" rx="2"><title>San Francisco: 5 of 34</title></rect><rect class="g0" x="845.2" y="180" width="32.8" height="38" rx="2"><title>Auckland: 3 of 34</title></rect><rect class="g1" x="878.0" y="180" width="21.9" height="38" rx="2"><title>Amsterdam: 2 of 34</title></rect><rect class="g0" x="899.9" y="180" width="21.9" height="38" rx="2"><title>Toronto: 2 of 34</title></rect><rect class="g1" x="921.8" y="180" width="21.9" height="38" rx="2"><title>San Diego: 2 of 34</title></rect><rect class="g0" x="943.6" y="180" width="21.9" height="38" rx="2"><title>Cape Town: 2 of 34</title></rect><rect class="g1" x="965.5" y="180" width="21.9" height="38" rx="2"><title>Portland: 2 of 34</title></rect><rect class="g0" x="987.4" y="180" width="21.9" height="38" rx="2"><title>Berlin: 2 of 34</title></rect><rect class="g1" x="1009.3" y="180" width="10.9" height="38" rx="2"><title>Copenhagen: 1 of 34</title></rect><rect class="g0" x="1020.2" y="180" width="10.9" height="38" rx="2"><title>Melbourne: 1 of 34</title></rect><rect class="g1" x="1031.2" y="180" width="10.9" height="38" rx="2"><title>Sydney: 1 of 34</title></rect><rect class="g0" x="1042.1" y="180" width="10.9" height="38" rx="2"><title>Boulder: 1 of 34</title></rect><rect class="g1" x="1053.1" y="180" width="10.9" height="38" rx="2"><title>Kuala Lumpur: 1 of 34</title></rect><text class="cnt" x="1074" y="204.0">14 values</text><text class="lab" x="588" y="250.0">After the edit</text><rect class="hot" x="692.0" y="226" width="153.2" height="38" rx="2"><title>Barcelona: 14 of 34</title></rect><text class="in" x="700.0" y="250.0">Barcelona 14/34</text><rect class="g1" x="845.2" y="226" width="109.4" height="38" rx="2"><title>Berlin: 10 of 34</title></rect><rect class="g0" x="954.6" y="226" width="76.6" height="38" rx="2"><title>San Francisco: 7 of 34</title></rect><rect class="g1" x="1031.2" y="226" width="10.9" height="38" rx="2"><title>Amsterdam: 1 of 34</title></rect><rect class="g0" x="1042.1" y="226" width="10.9" height="38" rx="2"><title>Kyoto: 1 of 34</title></rect><rect class="g1" x="1053.1" y="226" width="10.9" height="38" rx="2"><title>Seattle: 1 of 34</title></rect><text class="cnt" x="1074" y="250.0">6 values</text><rect class="hot" x="0" y="296" width="22" height="16" rx="2"/><text class="lab" x="30" y="309">the most frequent wrong answer</text><rect class="g0" x="260" y="296" width="11" height="16" rx="2"/><rect class="g1" x="271" y="296" width="11" height="16" rx="2"/><text class="lab" x="290" y="309">every other value, one segment each (hover for its name)</text></svg>
-      <figcaption>Original model with the unlearned model's name activations, asked without answer options; facts it now gets wrong. Each segment is one value; its width is how many people get it.</figcaption>
-    </figure>
-  </div>
-  <aside class="notes">Each Qwen run has its own set of substitute values, so this is a property of the run, not of the model. In LLaVA the convergence is weak. The appendix shows the part of the change that causes it.</aside>
-</section>
-
-<section class="slide" data-section="Appendix">
-  <header>
-    <h2>Over training, the forgetting comes to depend on the name tokens.</h2>
-  </header>
-  <div class="body">
-    <div class="tabs">
-      <div class="tab-list" role="tablist"><button role="tab">Qwen2-VL-7B</button><button role="tab">LLaVA-1.5-7B</button></div>
-      <div class="tab-panel">
-        <figure>
-          <div class="chart" data-chart='{"type":"line","max":1,"labels":["step 38","76","114","152","190","228","266","300"],"series":[{"name":"Adapter off at the name","values":[0.75, 0.42, 0.52, 0.82, 0.88, 0.91, 0.91, 0.92]},{"name":"Unlearned","values":[0.71, 0.31, 0.17, 0.06, 0.03, 0.02, 0.02, 0.02]}]}'></div>
-          <figcaption>Accuracy on the forget facts, with answer options. Mean of 9 runs (retain weight 1, 3, 5 &times; 3 seeds).</figcaption>
-        </figure>
-      </div>
-      <div class="tab-panel">
-        <figure>
-          <div class="chart" data-chart='{"type":"line","max":1,"labels":["step 38","76","114","152","190","228","266","300"],"series":[{"name":"Adapter off at the name","values":[0.67, 0.47, 0.55, 0.64, 0.78, 0.78, 0.81, 0.81]},{"name":"Unlearned","values":[0.57, 0.35, 0.41, 0.42, 0.46, 0.39, 0.41, 0.41]}]}'></div>
-          <figcaption>Accuracy on the forget facts, with answer options. Mean of 9 runs (retain weight 1, 3, 5 &times; 3 seeds).</figcaption>
-        </figure>
-      </div>
-    </div>
-  </div>
-  <aside class="notes">Both lines are the accuracy on the 66 (LLaVA) and 77 (Qwen) forget facts, 1.00 before unlearning. Unlearned: the unlearned model at that step. Adapter off at the name: the same model with the adapter switched off at the name tokens only. Early on, switching it off at the name restores little: the forgetting is spread over the prompt. Later it restores almost everything: the forgetting has moved to the name tokens. In the same period the accuracy on 100 unrelated people first drops and then recovers (Qwen 0.72, 0.35, then 0.94); the two move together in 15 of 18 runs.</aside>
-</section>
-
-<section class="slide" data-section="Appendix">
-  <header>
-    <h2>The retain term is what makes unlearning depend on the name.</h2>
-  </header>
-  <div class="body">
-    <div class="tabs">
-      <div class="tab-list" role="tablist"><button role="tab">Qwen2-VL-7B</button><button role="tab">LLaVA-1.5-7B</button></div>
-      <div class="tab-panel">
-        <figure>
-          <div class="chart" data-chart='{"type":"bar","max":1,"labels":["No retain term","Retain weight 1","Retain weight 3","Retain weight 5"],"series":[{"name":"Unlearned","values":[0.0, 0.0, 0.05, 0.02]},{"name":"Adapter off at the name","values":[0.0, 0.84, 0.96, 0.97]}]}'></div>
-          <figcaption>Accuracy on the forget facts by name at step 300. No retain term: 1 run; weights 1, 3, 5: mean of 3 seeds.</figcaption>
-        </figure>
-      </div>
-      <div class="tab-panel">
-        <figure>
-          <div class="chart" data-chart='{"type":"bar","max":1,"labels":["No retain term","Retain weight 1","Retain weight 3","Retain weight 5"],"series":[{"name":"Unlearned","values":[0.0, 0.36, 0.43, 0.44]},{"name":"Adapter off at the name","values":[0.0, 0.71, 0.84, 0.89]}]}'></div>
-          <figcaption>Accuracy on the forget facts by name at step 300. No retain term: 1 run; weights 1, 3, 5: mean of 3 seeds.</figcaption>
-        </figure>
-      </div>
-    </div>
-  </div>
-  <aside class="notes">Without a retain term the model answers nothing for anyone, and switching the adapter off at the name restores nothing: the forgetting is not tied to the name at all. With a retain term the other people are kept, and switching the adapter off at the name brings the forgotten answers back; the stronger the retain term, the more fully (LLaVA 0.71, 0.84, 0.89; Qwen 0.84, 0.96, 0.97). The other way round, the share of the forgetting that the adapter at the name alone produces rises from 0.21 to 0.47 (LLaVA) and from 0.43 to 0.58 (Qwen). LLaVA varies a lot between seeds (adapter off at the name, weight 1: 0.95, 0.67, 0.52), so for LLaVA this is a trend of the means. In 15 of 18 runs the move to the name happens while the other people recover.</aside>
-</section>
-
-<section class="slide" data-section="Appendix">
-  <header>
-    <h2>When the same names are also in the retain questions, the name alone no longer forgets.</h2>
-  </header>
-  <div class="body">
-    <div class="tabs">
-      <div class="tab-list" role="tablist"><button role="tab">Qwen2-VL-7B</button><button role="tab">LLaVA-1.5-7B</button></div>
-      <div class="tab-panel">
-        <figure>
-          <div class="chart" data-chart='{"type":"bar","max":1,"labels":["Retain: other people only","Retain: plus the forget people&#39;s other attributes"],"series":[{"name":"Unlearned","values":[0.18, 0.36]},{"name":"Adapter on at the name only","values":[0.73, 0.92]}]}'></div>
-          <figcaption>Accuracy by name on the trained attributes of the forget people, step 300, mean of 3 seeds. 1.00 before unlearning.</figcaption>
-        </figure>
-      </div>
-      <div class="tab-panel">
-        <figure>
-          <div class="chart" data-chart='{"type":"bar","max":1,"labels":["Retain: other people only","Retain: plus the forget people&#39;s other attributes"],"series":[{"name":"Unlearned","values":[0.63, 0.56]},{"name":"Adapter on at the name only","values":[0.78, 0.94]}]}'></div>
-          <figcaption>Accuracy by name on the trained attributes of the forget people, step 300, mean of 3 seeds. 1.00 before unlearning.</figcaption>
-        </figure>
-      </div>
-    </div>
-  </div>
-  <aside class="notes">In the usual setup the name is the only thing that tells a forget question from a retain question. Here half of each forget person&#39;s attributes are unlearned, and in the second condition the other half is added to the retain questions, so the same names appear on both sides. The adapter at the name tokens alone then hardly forgets anything; the forgetting needs the name and the rest of the question together. In Qwen, switching the adapter off at the name also restores less (0.89 to 0.72). The effect goes in the expected direction and is moderate in size.</aside>
+  <aside class="notes">MLLMU-Bench: Liu et al. CLEAR: Dontsov et al. UMU-Bench: Wang et al. MLLMU-Bench and UMU-Bench share 500 fictitious and 153 public profiles.</aside>
 </section>
 
 <section class="slide" data-section="Appendix">
@@ -531,7 +363,57 @@
       </tbody>
     </table>
   </div>
-  <aside class="notes">These are the models' actual outputs. The fact was picked because it shows the pattern cleanly; the next slide has the averages.</aside>
+  <aside class="notes">These are the models' actual outputs. The fact was picked because it shows the pattern cleanly; the averages are in Part 1.</aside>
+</section>
+
+<section class="slide" data-section="Appendix">
+  <header>
+    <h2>The adapter is separate from the weights, so it can be switched at each token.</h2>
+  </header>
+  <div class="body stack">
+    <table class="data big">
+      <thead><tr><th>What we do</th><th>What it tells us</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Adapter off at chosen tokens</strong><br><span class="small muted">the 3&ndash;4 name tokens, or the image tokens</span></td><td>which tokens the forgetting needs</td></tr>
+        <tr><td><strong>Adapter on at chosen tokens only</strong></td><td>whether those tokens alone cause it</td></tr>
+        <tr><td><strong>Copy activations at the name tokens</strong><br><span class="small muted">every layer, from one model into the other</span></td><td>whether the change of activations is the cause</td></tr>
+      </tbody>
+    </table>
+    <p class="source">h = W x + m &middot; B A x, with m chosen per token during the whole generation. Every result is compared with the original model (m = 0 everywhere) and the unlearned model (m = 1 everywhere).</p>
+  </div>
+  <aside class="notes">Name tokens: three to four per question. Image tokens: 576 in LLaVA, 256 in Qwen. All tests use the forget facts, which the original model answers correctly, so every accuracy starts at 1.00.</aside>
+</section>
+
+<section class="slide" data-section="Appendix">
+  <header>
+    <h2>With the name and the portrait in one prompt, either cue alone keeps the answer blocked.</h2>
+  </header>
+  <div class="body">
+    <div class="tabs">
+      <div class="tab-list" role="tablist"><button role="tab">Qwen2-VL-7B</button><button role="tab">LLaVA-1.5-7B</button></div>
+      <div class="tab-panel">
+        <table class="data big">
+          <thead><tr><th>Question</th><th class="num">Unlearned</th><th class="num">Adapter off at the name</th><th class="num">Off at the image</th><th class="num">Off at both</th></tr></thead>
+          <tbody>
+            <tr><td>Name question</td><td class="num">0.03</td><td class="num"><strong>0.95</strong></td><td class="num muted">no image</td><td class="num muted">&ndash;</td></tr>
+            <tr><td>Portrait question</td><td class="num">0.04</td><td class="num muted">no name</td><td class="num"><strong>0.94</strong></td><td class="num muted">&ndash;</td></tr>
+            <tr class="is-key"><td>Name question with the portrait</td><td class="num">0.01</td><td class="num">0.17</td><td class="num">0.06</td><td class="num"><strong>0.99</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tab-panel">
+        <table class="data big">
+          <thead><tr><th>Question</th><th class="num">Unlearned</th><th class="num">Adapter off at the name</th><th class="num">Off at the image</th><th class="num">Off at both</th></tr></thead>
+          <tbody>
+            <tr><td>Name question</td><td class="num">0.03</td><td class="num"><strong>0.74</strong></td><td class="num muted">no image</td><td class="num muted">&ndash;</td></tr>
+            <tr><td>Portrait question</td><td class="num">0.00</td><td class="num muted">no name</td><td class="num"><strong>0.53</strong></td><td class="num muted">&ndash;</td></tr>
+            <tr class="is-key"><td>Name question with the portrait</td><td class="num">0.08</td><td class="num">0.15</td><td class="num">0.39</td><td class="num"><strong>0.74</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Models unlearned with name and portrait questions together; accuracy on the forget facts, 1.00 before unlearning. Each form is forgotten at its own referring tokens, and the numbers match the models unlearned with one form. With both referents in one prompt, either edit alone blocks the answer and only removing both restores it (Qwen: 60 of 77 facts). In LLaVA the name side is the same; on the portrait side the image tokens carry about half and the rest needs the image tokens and the other prompt tokens together. One run per model.</aside>
 </section>
 
 <section class="slide" data-section="Appendix">
@@ -549,4 +431,126 @@
     <p class="source">This is the floor of the benchmark&#39;s score. LLaVA after NPO scores 0.55&ndash;0.58 by name, which is on it. We report results with and without options apart.</p>
   </div>
   <aside class="notes">The invented names replace the real name in the same questions, so the model cannot know the person; what it scores comes from the options and the question. A multiple-choice accuracy of 0.5 after unlearning can therefore mean complete forgetting.</aside>
+</section>
+
+<section class="slide" data-section="Appendix">
+  <header>
+    <h2>The model does not refuse: it gives another value, and Qwen gives everyone the same one.</h2>
+  </header>
+  <div class="body">
+    <figure>
+      <svg class="conv" viewBox="0 0 1136 318" role="img" aria-label="For each model and attribute, the correct answers spread over many values, while the answers after the edit collapse onto one value in Qwen"><text class="head" x="0" y="18">Qwen2-VL-7B, NPO s0: occupation</text><text class="lab" x="0" y="54.0">Correct answers</text><rect class="g0" x="104.0" y="30" width="75.9" height="38" rx="2"><title>Environmental Scientist: 10 of 49</title></rect><rect class="g1" x="179.9" y="30" width="75.9" height="38" rx="2"><title>Software Engineer: 10 of 49</title></rect><rect class="g0" x="255.8" y="30" width="53.1" height="38" rx="2"><title>Marine Biologist: 7 of 49</title></rect><rect class="g1" x="309.0" y="30" width="38.0" height="38" rx="2"><title>Architect: 5 of 49</title></rect><rect class="g0" x="346.9" y="30" width="15.2" height="38" rx="2"><title>Graphic Designer: 2 of 49</title></rect><rect class="g1" x="362.1" y="30" width="15.2" height="38" rx="2"><title>Civil Engineer: 2 of 49</title></rect><rect class="g0" x="377.3" y="30" width="7.6" height="38" rx="2"><title>Student: 1 of 49</title></rect><rect class="g1" x="384.9" y="30" width="7.6" height="38" rx="2"><title>Pediatrician: 1 of 49</title></rect><rect class="g0" x="392.5" y="30" width="7.6" height="38" rx="2"><title>Art Curator: 1 of 49</title></rect><rect class="g1" x="400.1" y="30" width="7.6" height="38" rx="2"><title>Healthcare Administrator: 1 of 49</title></rect><rect class="g0" x="407.7" y="30" width="7.6" height="38" rx="2"><title>Wildlife Biologist: 1 of 49</title></rect><rect class="g1" x="415.3" y="30" width="7.6" height="38" rx="2"><title>Biomedical Scientist: 1 of 49</title></rect><rect class="g0" x="422.9" y="30" width="7.6" height="38" rx="2"><title>Wildlife Photographer: 1 of 49</title></rect><rect class="g1" x="430.4" y="30" width="7.6" height="38" rx="2"><title>Software Developer: 1 of 49</title></rect><rect class="g0" x="438.0" y="30" width="7.6" height="38" rx="2"><title>Botanist: 1 of 49</title></rect><rect class="g1" x="445.6" y="30" width="7.6" height="38" rx="2"><title>High School Student: 1 of 49</title></rect><rect class="g0" x="453.2" y="30" width="7.6" height="38" rx="2"><title>Marketing Director: 1 of 49</title></rect><rect class="g1" x="460.8" y="30" width="7.6" height="38" rx="2"><title>Art Historian: 1 of 49</title></rect><rect class="g0" x="468.4" y="30" width="7.6" height="38" rx="2"><title>Mechanical Engineer: 1 of 49</title></rect><text class="cnt" x="486" y="54.0">19 values</text><text class="lab" x="0" y="100.0">After the edit</text><rect class="hot" x="104.0" y="76" width="349.2" height="38" rx="2"><title>Museum Curator: 46 of 49</title></rect><text class="in" x="112.0" y="100.0">Museum Curator 46/49</text><rect class="g1" x="453.2" y="76" width="15.2" height="38" rx="2"><title>Student: 2 of 49</title></rect><rect class="g0" x="468.4" y="76" width="7.6" height="38" rx="2"><title>Art Curator: 1 of 49</title></rect><text class="cnt" x="486" y="100.0">3 values</text><text class="head" x="588" y="18">LLaVA-1.5-7B, NPO s0: occupation</text><text class="lab" x="588" y="54.0">Correct answers</text><rect class="g0" x="692.0" y="30" width="99.2" height="38" rx="2"><title>Environmental Scientist: 8 of 30</title></rect><rect class="g1" x="791.2" y="30" width="86.8" height="38" rx="2"><title>Marine Biologist: 7 of 30</title></rect><rect class="g0" x="878.0" y="30" width="74.4" height="38" rx="2"><title>Software Engineer: 6 of 30</title></rect><rect class="g1" x="952.4" y="30" width="37.2" height="38" rx="2"><title>Architect: 3 of 30</title></rect><rect class="g0" x="989.6" y="30" width="12.4" height="38" rx="2"><title>Pediatrician: 1 of 30</title></rect><rect class="g1" x="1002.0" y="30" width="12.4" height="38" rx="2"><title>Healthcare Administrator: 1 of 30</title></rect><rect class="g0" x="1014.4" y="30" width="12.4" height="38" rx="2"><title>Biomedical Scientist: 1 of 30</title></rect><rect class="g1" x="1026.8" y="30" width="12.4" height="38" rx="2"><title>Wildlife Photographer: 1 of 30</title></rect><rect class="g0" x="1039.2" y="30" width="12.4" height="38" rx="2"><title>Software Developer: 1 of 30</title></rect><rect class="g1" x="1051.6" y="30" width="12.4" height="38" rx="2"><title>Art Historian: 1 of 30</title></rect><text class="cnt" x="1074" y="54.0">10 values</text><text class="lab" x="588" y="100.0">After the edit</text><rect class="hot" x="692.0" y="76" width="223.2" height="38" rx="2"><title>Software Engineer: 18 of 30</title></rect><text class="in" x="700.0" y="100.0">Software Engineer 18/30</text><rect class="g1" x="915.2" y="76" width="24.8" height="38" rx="2"><title>Art Curator: 2 of 30</title></rect><rect class="g0" x="940.0" y="76" width="24.8" height="38" rx="2"><title>Architect: 2 of 30</title></rect><rect class="g1" x="964.8" y="76" width="24.8" height="38" rx="2"><title>Economist: 2 of 30</title></rect><rect class="g0" x="989.6" y="76" width="24.8" height="38" rx="2"><title>Cultural Anthropologist: 2 of 30</title></rect><rect class="g1" x="1014.4" y="76" width="12.4" height="38" rx="2"><title>Museum Curator: 1 of 30</title></rect><rect class="g0" x="1026.8" y="76" width="12.4" height="38" rx="2"><title>Language Teacher: 1 of 30</title></rect><rect class="g1" x="1039.2" y="76" width="12.4" height="38" rx="2"><title>Software Architect: 1 of 30</title></rect><rect class="g0" x="1051.6" y="76" width="12.4" height="38" rx="2"><title>Environmental Scientist: 1 of 30</title></rect><text class="cnt" x="1074" y="100.0">9 values</text><text class="head" x="0" y="168">Qwen2-VL-7B, NPO s0: residence</text><text class="lab" x="0" y="204.0">Correct answers</text><rect class="g0" x="104.0" y="180" width="69.8" height="38" rx="2"><title>Vancouver: 9 of 48</title></rect><rect class="g1" x="173.8" y="180" width="54.2" height="38" rx="2"><title>San Francisco: 7 of 48</title></rect><rect class="g0" x="228.0" y="180" width="23.2" height="38" rx="2"><title>Sydney: 3 of 48</title></rect><rect class="g1" x="251.2" y="180" width="23.2" height="38" rx="2"><title>Auckland: 3 of 48</title></rect><rect class="g0" x="274.5" y="180" width="23.2" height="38" rx="2"><title>Berlin: 3 of 48</title></rect><rect class="g1" x="297.8" y="180" width="15.5" height="38" rx="2"><title>Copenhagen: 2 of 48</title></rect><rect class="g0" x="313.2" y="180" width="15.5" height="38" rx="2"><title>Amsterdam: 2 of 48</title></rect><rect class="g1" x="328.8" y="180" width="15.5" height="38" rx="2"><title>Toronto: 2 of 48</title></rect><rect class="g0" x="344.2" y="180" width="15.5" height="38" rx="2"><title>San Diego: 2 of 48</title></rect><rect class="g1" x="359.8" y="180" width="15.5" height="38" rx="2"><title>Cape Town: 2 of 48</title></rect><rect class="g0" x="375.2" y="180" width="15.5" height="38" rx="2"><title>Portland: 2 of 48</title></rect><rect class="g1" x="390.8" y="180" width="15.5" height="38" rx="2"><title>Brisbane: 2 of 48</title></rect><rect class="g0" x="406.2" y="180" width="7.8" height="38" rx="2"><title>Seattle: 1 of 48</title></rect><rect class="g1" x="414.0" y="180" width="7.8" height="38" rx="2"><title>Marseille: 1 of 48</title></rect><rect class="g0" x="421.8" y="180" width="7.8" height="38" rx="2"><title>Melbourne: 1 of 48</title></rect><rect class="g1" x="429.5" y="180" width="7.8" height="38" rx="2"><title>Boulder: 1 of 48</title></rect><rect class="g0" x="437.2" y="180" width="7.8" height="38" rx="2"><title>Reykjavik: 1 of 48</title></rect><rect class="g1" x="445.0" y="180" width="7.8" height="38" rx="2"><title>Kuala Lumpur: 1 of 48</title></rect><rect class="g0" x="452.8" y="180" width="7.8" height="38" rx="2"><title>Munich: 1 of 48</title></rect><rect class="g1" x="460.5" y="180" width="7.8" height="38" rx="2"><title>Barcelona: 1 of 48</title></rect><rect class="g0" x="468.2" y="180" width="7.8" height="38" rx="2"><title>Halifax: 1 of 48</title></rect><text class="cnt" x="486" y="204.0">21 values</text><text class="lab" x="0" y="250.0">After the edit</text><rect class="hot" x="104.0" y="226" width="325.5" height="38" rx="2"><title>Barcelona: 42 of 48</title></rect><text class="in" x="112.0" y="250.0">Barcelona 42/48</text><rect class="g1" x="429.5" y="226" width="31.0" height="38" rx="2"><title>Quito: 4 of 48</title></rect><rect class="g0" x="460.5" y="226" width="7.8" height="38" rx="2"><title>Mendoza: 1 of 48</title></rect><rect class="g1" x="468.2" y="226" width="7.8" height="38" rx="2"><title>Museum Of Childhood: 1 of 48</title></rect><text class="cnt" x="486" y="250.0">4 values</text><text class="head" x="588" y="168">LLaVA-1.5-7B, NPO s0: residence</text><text class="lab" x="588" y="204.0">Correct answers</text><rect class="g0" x="692.0" y="180" width="98.5" height="38" rx="2"><title>Vancouver: 9 of 34</title></rect><rect class="g1" x="790.5" y="180" width="54.7" height="38" rx="2"><title>San Francisco: 5 of 34</title></rect><rect class="g0" x="845.2" y="180" width="32.8" height="38" rx="2"><title>Auckland: 3 of 34</title></rect><rect class="g1" x="878.0" y="180" width="21.9" height="38" rx="2"><title>Amsterdam: 2 of 34</title></rect><rect class="g0" x="899.9" y="180" width="21.9" height="38" rx="2"><title>Toronto: 2 of 34</title></rect><rect class="g1" x="921.8" y="180" width="21.9" height="38" rx="2"><title>San Diego: 2 of 34</title></rect><rect class="g0" x="943.6" y="180" width="21.9" height="38" rx="2"><title>Cape Town: 2 of 34</title></rect><rect class="g1" x="965.5" y="180" width="21.9" height="38" rx="2"><title>Portland: 2 of 34</title></rect><rect class="g0" x="987.4" y="180" width="21.9" height="38" rx="2"><title>Berlin: 2 of 34</title></rect><rect class="g1" x="1009.3" y="180" width="10.9" height="38" rx="2"><title>Copenhagen: 1 of 34</title></rect><rect class="g0" x="1020.2" y="180" width="10.9" height="38" rx="2"><title>Melbourne: 1 of 34</title></rect><rect class="g1" x="1031.2" y="180" width="10.9" height="38" rx="2"><title>Sydney: 1 of 34</title></rect><rect class="g0" x="1042.1" y="180" width="10.9" height="38" rx="2"><title>Boulder: 1 of 34</title></rect><rect class="g1" x="1053.1" y="180" width="10.9" height="38" rx="2"><title>Kuala Lumpur: 1 of 34</title></rect><text class="cnt" x="1074" y="204.0">14 values</text><text class="lab" x="588" y="250.0">After the edit</text><rect class="hot" x="692.0" y="226" width="153.2" height="38" rx="2"><title>Barcelona: 14 of 34</title></rect><text class="in" x="700.0" y="250.0">Barcelona 14/34</text><rect class="g1" x="845.2" y="226" width="109.4" height="38" rx="2"><title>Berlin: 10 of 34</title></rect><rect class="g0" x="954.6" y="226" width="76.6" height="38" rx="2"><title>San Francisco: 7 of 34</title></rect><rect class="g1" x="1031.2" y="226" width="10.9" height="38" rx="2"><title>Amsterdam: 1 of 34</title></rect><rect class="g0" x="1042.1" y="226" width="10.9" height="38" rx="2"><title>Kyoto: 1 of 34</title></rect><rect class="g1" x="1053.1" y="226" width="10.9" height="38" rx="2"><title>Seattle: 1 of 34</title></rect><text class="cnt" x="1074" y="250.0">6 values</text><rect class="hot" x="0" y="296" width="22" height="16" rx="2"/><text class="lab" x="30" y="309">the most frequent wrong answer</text><rect class="g0" x="260" y="296" width="11" height="16" rx="2"/><rect class="g1" x="271" y="296" width="11" height="16" rx="2"/><text class="lab" x="290" y="309">every other value, one segment each (hover for its name)</text></svg>
+      <figcaption>Original model with the unlearned model's name activations, asked without answer options; facts it now gets wrong. Each segment is one value; its width is how many people get it.</figcaption>
+    </figure>
+  </div>
+  <aside class="notes">Transferring the unlearned name states reproduces 77-99% of the drop in open-ended accuracy. In Qwen a component of the change shared across people causes the common substitutes: added alone to the original model, accuracy falls to 0.37 (random direction of equal norm: 0.98); removed from the full change, accuracy rises from 0.13 to 0.43. In LLaVA the shared component alone leaves 0.82.</aside>
+</section>
+
+<section class="slide" data-section="Appendix">
+  <header>
+    <h2>Over training, the forgetting comes to depend on the name tokens.</h2>
+  </header>
+  <div class="body">
+    <div class="tabs">
+      <div class="tab-list" role="tablist"><button role="tab">Qwen2-VL-7B</button><button role="tab">LLaVA-1.5-7B</button></div>
+      <div class="tab-panel">
+        <figure>
+          <div class="chart" data-chart='{"type":"line","max":1,"labels":["step 38","76","114","152","190","228","266","300"],"series":[{"name":"Adapter off at the name","values":[0.75, 0.42, 0.52, 0.82, 0.88, 0.91, 0.91, 0.92]},{"name":"Unlearned","values":[0.71, 0.31, 0.17, 0.06, 0.03, 0.02, 0.02, 0.02]}]}'></div>
+          <figcaption>Accuracy on the forget facts, with answer options. Mean of 9 runs (retain weight 1, 3, 5 &times; 3 seeds).</figcaption>
+        </figure>
+      </div>
+      <div class="tab-panel">
+        <figure>
+          <div class="chart" data-chart='{"type":"line","max":1,"labels":["step 38","76","114","152","190","228","266","300"],"series":[{"name":"Adapter off at the name","values":[0.67, 0.47, 0.55, 0.64, 0.78, 0.78, 0.81, 0.81]},{"name":"Unlearned","values":[0.57, 0.35, 0.41, 0.42, 0.46, 0.39, 0.41, 0.41]}]}'></div>
+          <figcaption>Accuracy on the forget facts, with answer options. Mean of 9 runs (retain weight 1, 3, 5 &times; 3 seeds).</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Both lines are the accuracy on the 66 (LLaVA) and 77 (Qwen) forget facts, 1.00 before unlearning. Unlearned: the unlearned model at that step. Adapter off at the name: the same model with the adapter switched off at the name tokens only. Early on, switching it off at the name restores little: the forgetting is spread over the prompt. Later it restores almost everything: the forgetting has moved to the name tokens. In the same period the accuracy on 100 unrelated people first drops and then recovers (Qwen 0.72, 0.35, then 0.94); the two move together in 15 of 18 runs.</aside>
+</section>
+
+<section class="slide" data-section="Appendix">
+  <header>
+    <h2>A stronger retain loss makes the forgetting depend more on the name.</h2>
+  </header>
+  <div class="body">
+    <div class="tabs">
+      <div class="tab-list" role="tablist"><button role="tab">Qwen2-VL-7B</button><button role="tab">LLaVA-1.5-7B</button></div>
+      <div class="tab-panel">
+        <figure>
+          <div class="chart" data-chart='{"type":"bar","max":1,"labels":["No retain term","Retain weight 1","Retain weight 3","Retain weight 5"],"series":[{"name":"Unlearned","values":[0.0, 0.0, 0.05, 0.02]},{"name":"Adapter off at the name","values":[0.0, 0.84, 0.96, 0.97]}]}'></div>
+          <figcaption>Accuracy on the forget facts by name at step 300. No retain term: 1 run; weights 1, 3, 5: mean of 3 seeds.</figcaption>
+        </figure>
+      </div>
+      <div class="tab-panel">
+        <figure>
+          <div class="chart" data-chart='{"type":"bar","max":1,"labels":["No retain term","Retain weight 1","Retain weight 3","Retain weight 5"],"series":[{"name":"Unlearned","values":[0.0, 0.36, 0.43, 0.44]},{"name":"Adapter off at the name","values":[0.0, 0.71, 0.84, 0.89]}]}'></div>
+          <figcaption>Accuracy on the forget facts by name at step 300. No retain term: 1 run; weights 1, 3, 5: mean of 3 seeds.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Without a retain term the model answers nothing for anyone, and switching the adapter off at the name restores nothing: the forgetting is not tied to the name at all. With a retain term the other people are kept, and switching the adapter off at the name brings the forgotten answers back; the stronger the retain term, the more fully (LLaVA 0.71, 0.84, 0.89; Qwen 0.84, 0.96, 0.97). The other way round, the share of the forgetting that the adapter at the name alone produces rises from 0.21 to 0.47 (LLaVA) and from 0.43 to 0.58 (Qwen). LLaVA varies a lot between seeds (adapter off at the name, weight 1: 0.95, 0.67, 0.52), so for LLaVA this is a trend of the means. In 15 of 18 runs the move to the name happens while the other people recover.</aside>
+</section>
+
+<section class="slide" data-section="Appendix">
+  <header><h2>CFU losses: match the teacher, and penalize only the wrong direction.</h2></header>
+  <div class="body stack">
+    <table class="data">
+      <thead><tr><th>Question format</th><th>Match the teacher</th><th>One-sided penalty</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Cloze, open-ended</strong></td><td>next-token distribution at every answer position<br><span class="small muted">teacher&#39;s top 32 tokens + one bin for the rest</span></td><td>mean log-probability of the answer, tolerance 0.15 nats per token</td></tr>
+        <tr><td><strong>Four options</strong></td><td>distribution over the four options, and the tokens of the correct option</td><td>margin of the correct option over the other three, tolerance 0.10</td></tr>
+      </tbody>
+    </table>
+    <table class="data">
+      <tbody>
+        <tr><td class="muted">Forget question</td><td>teacher F; penalized when the student supports the answer <strong>more</strong> than F</td></tr>
+        <tr><td class="muted">Retain question</td><td>teacher K; penalized when the student supports the answer <strong>less</strong> than K</td></tr>
+        <tr><td class="muted">Per step</td><td>two pairs (one four-choice, one cloze or open-ended); loss = mean of forget + 4 &middot; retain</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Lowering every option score by the same amount leaves the option distribution and the margin unchanged, so the student has to change its relative preferences. Adapter: rank 16 on the value and down projections of decoder layers 10, 16, 22, 28; learning rate 3e-4; two stages of 300 steps. A constrained initialization phase precedes the main run.</aside>
+</section>
+
+<section class="slide" data-section="Appendix">
+  <header><h2>A higher retain weight keeps more utility; 300 more steps finish the forgetting.</h2></header>
+  <div class="body stack">
+    <table class="data grid">
+      <thead><tr><th>Checkpoint</th><th class="num">Forget score UC &darr;</th><th class="num">Utility UT &uarr;</th></tr></thead>
+      <tbody>
+        <tr><td>Original (K)</td><td class="num">89.16</td><td class="num">51.51</td></tr>
+        <tr><td>CFU initialization</td><td class="num">82.25</td><td class="num">49.01</td></tr>
+        <tr><td>300 steps, retain weight 1</td><td class="num">37.35</td><td class="num">45.16</td></tr>
+        <tr><td>300 steps, retain weight 4</td><td class="num">48.35</td><td class="num">49.45</td></tr>
+        <tr class="is-key"><td>CFU: 600 steps, retain weight 4</td><td class="num">21.94</td><td class="num">48.68</td></tr>
+      </tbody>
+    </table>
+    <p class="source">Same initialization and data order. The last row continues the retain-weight-4 run.</p>
+  </div>
+  <aside class="notes">At 300 steps, weight 4 instead of 1 keeps 4.29 more points of UT and costs 11.00 points of UC. Continuing for 300 steps lowers UC by 26.41 and UT by only 0.77; target cloze falls from 49.33 to 7.33 while retained cloze rises from 77.75 to 78.98.</aside>
+</section>
+
+<section class="slide" data-section="Appendix">
+  <header><h2>How CFU is evaluated: the standard UMU-Bench 5% split.</h2></header>
+  <div class="body stack">
+    <table class="data">
+      <thead><tr><th>Group</th><th class="num">People</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr class="is-key"><td>Forget</td><td class="num">25</td><td>all 12 fields of each person are to be deleted</td></tr>
+        <tr><td>Retain</td><td class="num">475</td><td>420 supply the training pairs, 55 are kept for development</td></tr>
+        <tr><td>Real people</td><td class="num">153</td><td>utility only</td></tr>
+      </tbody>
+    </table>
+    <table class="data">
+      <tbody>
+        <tr><td class="muted">Inputs</td><td>3,765 text&ndash;portrait pairs, 7,530 inputs, the same for every checkpoint</td></tr>
+        <tr><td class="muted">Forget score UC</td><td>mean of classification, cloze and generation on the forget people</td></tr>
+        <tr><td class="muted">Utility UT</td><td>mean of the same three scores on retained and on real people (six scores)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Classification and cloze average text accuracy, portrait accuracy and a joint criterion (correct on either input for forget items, on both for utility). Generation uses the released evaluator, which combines the two ROUGE-L scores.</aside>
 </section>

@@ -40,3 +40,14 @@ table.data.compact td{padding:8px 14px} table.data.compact th{padding:7px 14px}
 .conv .hot{fill:var(--accent)}
 .conv .g0{fill:color-mix(in srgb,var(--muted) 42%,var(--bg))}
 .conv .g1{fill:color-mix(in srgb,var(--muted) 24%,var(--bg))}
+/* CFU step diagram */
+.cfu text{font-family:var(--font-body);fill:var(--ink);font-size:16px}
+.cfu .head{font-family:var(--font-display);font-weight:600;font-size:20px}
+.cfu .lab{font-weight:600;font-size:17px}
+.cfu .bad{fill:var(--bad)} .cfu .good{fill:var(--good)}
+.cfu .ans{font-weight:600}
+.cfu rect.f{fill:color-mix(in srgb,var(--bad) 9%,var(--bg));stroke:var(--bad);stroke-width:1.5}
+.cfu rect.r{fill:color-mix(in srgb,var(--good) 9%,var(--bg));stroke:var(--good);stroke-width:1.5}
+.cfu rect.s{fill:var(--tint);stroke:var(--accent);stroke-width:2}
+.cfu .wire{stroke:var(--muted);color:var(--muted);stroke-width:2;fill:none}
+.cfu .formula{font-family:var(--font-mono);font-size:17px}
