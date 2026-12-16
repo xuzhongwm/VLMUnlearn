@@ -35,6 +35,20 @@ The result texts are in Chinese. The hold test (S 1->25 and 11->53, F 2->8 and 0
 and 139->138, of 149) was run with `cfu_revive/revive.py`; its per-question output is not in
 this folder yet.
 
+## Trained CFU adapter
+
+The [ordinary5 checkpoint](cfu_dialogue/runs/ordinary5/updates.pt) contains the
+final rank-16 adapter from the two-teacher run on UMU-Bench (5% forget split,
+UC 21.94, UT 48.68). Load it on top of [chengyewang/llava_smu_ft](https://huggingface.co/chengyewang/llava_smu_ft)
+using [`install`](cfu_dialogue/core.py) and the repository's `rt.Adapter`.
+The file contains only the adapter tensors and their scales. The two teachers
+are needed for training only.
+
+The SHA-256 of `updates.pt` is `bd5986fab0ff08ab340829e3e9216ecf2be039600d3f2e4a5184892379d905bd`.
+The `S` arm in [the hold test](cfu_revive/revive.py) reads this file directly.
+Skip the training commands below when using the released checkpoint.
+Rerunning stage 2 in the same directory overwrites the file.
+
 ## Running
 
 Data: put the UMU-Bench parquet files (`forget_5.parquet`, `retain_95.parquet`, ...) in
@@ -50,7 +64,7 @@ python cfu_revive/revive.py S         # hold test; also K and F
 Not included: the launchers for our GPU server, the copy of the benchmark's `eval.py`
 (https://github.com/QDRhhhh/UMU-bench/blob/main/eval.py) that `cfu/report_results.py` reads as
 `cfu/official_eval.py`, the generation harness that the `evaluate.py` and `report.py` scripts
-import, per-question model outputs, and adapter weights.
+import, per-question model outputs, and intermediate or alternative adapter weights.
 
 ## Limits
 
